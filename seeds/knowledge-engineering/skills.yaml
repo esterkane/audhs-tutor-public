@@ -1,0 +1,106 @@
+# First knowledge-engineering lesson: one skill, project-authored from W3C standards.
+# Load into a sandbox with scripts/seed_attention.py --seed knowledge-engineering, or create an
+# inactive draft for review with scripts/draft_seed.py. Evidence and limits:
+# docs/proposals/audhs-real-world-learning/ and docs/slices/knowledge-engineering-first-lesson.md
+domain: ai_ml
+area: knowledge-engineering
+course: "Knowledge representation (seed)"
+
+skills:
+  - slug: kr-triples-inference
+    title: Triples, subclasses and what a query can infer
+    description: How a graph stores statements as triples, what subclass statements let a system derive, and why stated and inferred query answers differ.
+    success_criteria:
+      - Write a plain-language statement as a subject, predicate, object triple.
+      - Derive an individual's indirect types from type and subClassOf triples, in the correct direction.
+      - Explain why a pattern query can miss an answer that subclass inference finds.
+      - Say why a domain or range statement is not a rejection rule, and name what to use for checking.
+    # Recall and application are what the app can check deterministically. Reconstruction and
+    # transfer answers receive provisional feedback only (docs/design/PROVISIONAL-FEEDBACK-CONTRACT.md),
+    # so listing them here would make the skill impossible to complete.
+    assessment_requirements: {dimensions: [recall, application], min_items: 3}
+    example_applications: [product and instrument catalogues, service inventories, knowledge graphs behind search]
+    prerequisites: []
+
+learning_objects:
+  - skill: kr-triples-inference
+    concept: Stated triples and inferred triples
+    goal: Predict what a query over a small graph returns, with and without subclass inference, and explain the difference.
+    source_files: [triples-and-subclasses.md]
+    examples:
+      - "Stated: (violin1, type, Violin), (Violin, subClassOf, StringInstrument), (StringInstrument, subClassOf, Instrument). Asking for type Instrument on stated triples returns nothing. With subclass inference it returns violin1, by the chain Violin, StringInstrument, Instrument."
+      - "Wrong direction: from (x1, type, Instrument) you cannot conclude (x1, type, Violin)."
+    exercises:
+      - "Worked step: write 'Ana made violin 1' as a triple with the predicate madeBy. Answer: (violin1, madeBy, ana). Now write 'Guitar is a kind of string instrument' yourself."
+      - "Faded step: the graph has (drum1, type, Drum) and (Drum, subClassOf, Percussion) and (Percussion, subClassOf, Instrument). List every type of drum1, then say which ones were stated."
+    success_criteria:
+      - Predicts both results correctly for a new small graph.
+      - Names the statements used in each derived answer.
+
+assessments:
+  - skill: kr-triples-inference
+    kind: mcq
+    item:
+      question: "Which triple says 'A guitar is a kind of string instrument'?"
+      options: ["(StringInstrument, subClassOf, Guitar)", "(Guitar, type, StringInstrument)", "(Guitar, subClassOf, StringInstrument)", "(guitar1, type, Guitar)"]
+      answer: 2
+      explanation: "The sentence connects two classes, so the predicate is subClassOf, with the narrower class as the subject. A type triple describes one individual."
+  - skill: kr-triples-inference
+    kind: mcq
+    item:
+      question: "A graph states: (bike1, type, RoadBike), (RoadBike, subClassOf, Bicycle), (Bicycle, subClassOf, Vehicle), (car1, type, Vehicle). With subclass inference, which individuals does a query for type Bicycle return?"
+      options: ["bike1 only", "car1 only", "bike1 and car1", "none, because nobody stated it"]
+      answer: 0
+      explanation: "bike1 is a RoadBike and RoadBike is a subclass of Bicycle. car1 is only known to be a Vehicle, and inference does not run down to a subclass. The graph does not say that car1 is not a Bicycle; it just does not follow."
+  - skill: kr-triples-inference
+    kind: cloze
+    item:
+      text: "If A is a subclass of B and B is a subclass of C, then A is a subclass of C. This means that subClassOf is ____."
+      answers: ["transitive", "a transitive property", "a transitive relation", "a transitive relationship", "transitive property", "transitive relation"]
+  - skill: kr-triples-inference
+    kind: mcq
+    item:
+      question: "The property repairedBy has range Person. Someone adds (bike1, repairedBy, shop9). What does RDFS entailment do?"
+      options:
+        - "It rejects the triple"
+        - "It derives that bike1 is a Person"
+        - "It derives that shop9 is a Person"
+        - "Nothing, because shop9 has no stated type"
+      answer: 2
+      explanation: "A range statement supports a conclusion about the object. To get a defined check with a report, use a validation language such as SHACL."
+  - skill: kr-triples-inference
+    kind: explain_back
+    item:
+      prompt: "Without looking at the lesson: explain how a system can answer that violin1 is an Instrument when no triple says so. Name each statement it needs and the direction of the reasoning."
+    rubric:
+      - {criterion: "Says a type statement links the individual to a class, for example violin1 to Violin", keywords: [type, class, violin]}
+      - {criterion: "Says subClassOf statements connect the class to its superclasses over one or more steps", keywords: [subclass, chain, step, transitiv]}
+      - {criterion: "Explicitly states the direction: from subclass to superclass, and not the other way round (being an Instrument does not make something a Violin)", keywords: [up, direction, reverse, superclass]}
+  - skill: kr-triples-inference
+    kind: explain_back
+    item:
+      prompt: "A text record contains the word 'violin' but not the word 'instrument'. A graph stores the same thing as (violin1, type, Violin). 1. What does a word search for 'instrument' need in order to find the record? 2. What does a graph query for type Instrument need in order to find violin1, if you do not add a new type triple for violin1? 3. Give one way each method can fail."
+    rubric:
+      - {criterion: "Says the word search needs the word, or some added link between the words, to find the record", keywords: [word, text, synonym, contain]}
+      - {criterion: "Says the graph query needs stated subclass links and a system or query that uses them", keywords: [subclass, infer, hierarchy, path]}
+      - {criterion: "Gives one correct failure for each method, for example a missing word link or an unrelated meaning, and a missing or wrong subclass statement or inference not applied", keywords: [miss, wrong, empty, maintain]}
+  # Delayed checks: offered two days after every question above has been answered once.
+  - skill: kr-triples-inference
+    kind: explain_back
+    item:
+      available_after_days: 2
+      prompt: "From memory, write three to five triples of your own. Do not use the violin example. Choose a class so that a query for its individuals returns nothing from the stated triples, but returns one individual with subclass inference. Write: 1. the triples, 2. the query, 3. both results, 4. the reason."
+    rubric:
+      - {criterion: "Gives a graph with at least one type triple and at least one subClassOf triple", keywords: [type, subclass]}
+      - {criterion: "Gives a query for a superclass that no individual is directly stated to have", keywords: [query, superclass, "?"]}
+      - {criterion: "States that stated-only matching returns nothing and inference returns the individual, with the reason", keywords: [nothing, empty, infer, stated]}
+  - skill: kr-triples-inference
+    kind: transfer
+    item:
+      available_after_days: 2
+      prompt: "A service inventory is stored as triples. It contains (db7, type, PostgresServer), (PostgresServer, subClassOf, DatabaseServer), (DatabaseServer, subClassOf, Server). The property runsOn has domain Service, and someone added (db7, runsOn, host2). The system follows the RDFS standard. Two colleagues make claims. Claim 1: 'The query for type Server returns nothing, so we have no servers to patch.' Claim 2: 'runsOn has domain Service, so the system will block bad entries for us.' For each claim: 1. Is it correct? 2. Why? 3. What would you change in the system so that the team gets the result it wants?"
+    rubric:
+      - {criterion: "Rejects claim 1: db7 is a Server through two subclass steps, and a query over stated triples alone misses it", keywords: [subclass, inferred, stated, miss]}
+      - {criterion: "Gives a workable change for claim 1, such as enabling RDFS entailment or following subClassOf links in the query", keywords: [entail, inference, path, subclassof]}
+      - {criterion: "Rejects claim 2: the domain statement leads to the conclusion that db7 is a Service and does not block the entry", keywords: [conclu, derive, infer, not block, not reject]}
+      - {criterion: "Gives a workable change for claim 2, an explicit check such as SHACL together with a step that refuses or flags data that fails", keywords: [shacl, validat, check, shape]}

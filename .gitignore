@@ -1,0 +1,51 @@
+.env
+.env.*
+!.env.example
+data/
+.claude/settings.local.json
+.claude/.tests-ran
+evals/results/latest.json
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+*.log
+.DS_Store
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vite/
+coverage/
+backend/openapi.json
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/public/pyodide/
+claude-code-implementation-prompts.md
+
+# Private local acquisition and execution records
+private/
+private-state/
+local-only/
+*scraper*
+*scraping*
+*resource-downloader*
+evals/results/
+docs/research/
+
+frontend/public/local-learning/
+
+# Isolated design prototype browser artifacts
+frontend/test-results-design/
+
+# Private review exchanges are never publication inputs.
+docs/agent-handoffs/history/
+docs/agent-handoffs/LATEST_REVIEW.md
+docs/agent-handoffs/CLAUDE_FEEDBACK.md
+
+# Isolated focused learning browser run
+frontend/focus-test-results/
+
+# Optional modules are separate repositories cloned into place (docs/slices/optional-subject-modules.md).
+integrations/supabase-tutor/

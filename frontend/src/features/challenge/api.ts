@@ -1,0 +1,24 @@
+import { useAssessmentSubmission } from '../assess/useAssessmentSubmission'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { apiFetch, type Schemas } from '../../lib/api'
+
+export type ChallengeView = Schemas['ChallengeView']
+export type ChallengeMode = Schemas['ChallengeStart']['mode']
+
+export function useChallengeModes() {
+  return useQuery({
+    queryKey: ['challenge-modes'],
+    queryFn: () => apiFetch<{ modes: { mode: string; hint: string }[] }>('/api/challenge/modes'),
+  })
+}
+
+export function useChallengeStart() {
+  return useMutation({
+    mutationFn: (body: { session_id: string; mode: ChallengeMode; skill_id?: string | null }) =>
+      apiFetch<ChallengeView>('/api/challenge/start', { method: 'POST', body: JSON.stringify(body) }),
+  })
+}
+
+export function useChallengeSubmit(sessionId: string) {
+  return useAssessmentSubmission(sessionId, '/api/challenge/submit')
+}

@@ -1,0 +1,107 @@
+# First cyborg-psychology lesson: one skill, project-authored from four studies that were read in full.
+# Drafted with OpenAI from an evidence sheet, then rewritten and checked. Evidence and limits:
+# docs/slices/cyborg-psychology-first-lesson.md
+domain: ai_ml
+area: cyborg-psychology
+course: "Cyborg psychology (seed)"
+
+skills:
+  - slug: cy-explain-or-do
+    title: Explain it or do it for me?
+    description: How to tell a good result with AI from a skill of your own, and what studies on learning with AI do and do not show.
+    success_criteria:
+      - Separate a score reached with AI from what a person can do without it.
+      - Say what was assigned by chance in a study, what people chose, and which conclusion each supports.
+      - Choose between asking AI for a result and asking for a hint or explanation, with a reason.
+    # Open answers receive provisional feedback only, so they are not listed as requirements.
+    assessment_requirements: {dimensions: [recall, application], min_items: 3}
+    example_applications: [studying with a chat assistant, using a code assistant at work, reading news about AI and learning]
+    prerequisites: []
+
+learning_objects:
+  - skill: cy-explain-or-do
+    concept: Performance with a tool and skill without it
+    goal: Decide how to use AI for a learning task, and judge what a study about learning with AI does and does not show.
+    source_files: [explain-it-or-do-it-for-me.md]
+    examples:
+      - "Judging a claim. Invented report: 'Students with our AI app solved 40% more exercises, so they learned more.' The exercises were solved with the app open, so the number shows performance with the tool. Nothing shows what the students can do alone. A fair claim is: 'Students solved more exercises while they used the app.'"
+      - "Changing a request. 'Write the summary of this chapter for me' gives you a result. If you want to understand the chapter, write: 'I will summarise this chapter in five sentences. Tell me which important point is missing. Do not write the summary.' You do the recalling, and AI checks it."
+    exercises:
+      - "Invented study: learners chose for themselves whether to use AI hints or full answers. A week later the hint group scored higher, without AI. First step, done for you: the test was later and without AI, so it measures skill. Your turn: was the way of using AI assigned or chosen? What does that mean for the conclusion?"
+      - "Take one thing you asked AI to do this week. Decide whether you wanted the result or the skill. If you wanted the skill, write the request again so that you do the main step yourself."
+    success_criteria:
+      - Names whether AI was available in the test before drawing a conclusion.
+      - Names what was assigned and what was chosen.
+
+assessments:
+  - skill: cy-explain-or-do
+    kind: mcq
+    item:
+      question: "Mia practises equations with AI open and gets 90% right. The next day she gets 50% right on similar equations without AI. What does the 90% show?"
+      options: ["That she learned the method and then forgot it", "How well she and the AI solve equations together", "That the test on the next day was unfair", "That the AI made her worse at equations"]
+      answer: 1
+      explanation: "The 90% was reached with the tool. From these two numbers you cannot tell whether she ever had the skill, forgot it, or was harmed: nobody measured what she could do alone before."
+  - skill: cy-explain-or-do
+    kind: mcq
+    item:
+      question: "In the Turkish school study, what is a correct conclusion about GPT Tutor, the version that was told to guide and give hints?"
+      options:
+        - "Its students learned more than the textbook group, because they scored 64% in practice"
+        - "It harmed learning as much as GPT Base did"
+        - "It proves that hints work in every subject"
+        - "Its students did much better in practice, with no detectable difference from the textbook group in the exam"
+      answer: 3
+      explanation: "The 64% was reached with AI available. Without AI, the GPT Tutor group and the textbook group both scored about 32%. One school and one subject cannot prove a general rule."
+  - skill: cy-explain-or-do
+    kind: mcq
+    item:
+      question: "In a study, learners decide for themselves how to use AI. Those who ask for explanations score higher a week later than those who ask for finished answers. Which conclusion fits best?"
+      options:
+        - "The two ways of asking go together with different scores, but prior skill or motivation may be the reason"
+        - "Asking for explanations caused the higher scores, because the test was a week later"
+        - "The result is worthless, because learners used AI in both groups"
+        - "Asking for finished answers lowers everybody's score"
+      answer: 0
+      explanation: "The later test is a strength, but it does not tell you the cause. The learners chose their way of asking, so the groups may have been different from the start."
+  - skill: cy-explain-or-do
+    kind: cloze
+    item:
+      text: "A study supports a conclusion about cause much better when chance decides who gets which tool. The tool was then not chosen by the learners. It was randomly ____."
+      answers: ["assigned", "allocated", "given", "distributed", "chosen", "selected", "assigned to them", "assigned to the learners"]
+  - skill: cy-explain-or-do
+    kind: explain_back
+    item:
+      prompt: "A friend says: 'My essay with AI got a top mark, so I can write good essays now.' 1. What does the mark show? 2. What does it not show? 3. How could your friend find out?"
+    rubric:
+      - {criterion: "Says the mark shows the result of the friend and the AI together", keywords: [together, with ai, tool, help]}
+      - {criterion: "Says it does not show what the friend can write without AI", keywords: [alone, without, own, skill]}
+      - {criterion: "Names a check without AI, for example writing a similar essay alone, now or later", keywords: [without, alone, test, later]}
+  - skill: cy-explain-or-do
+    kind: explain_back
+    item:
+      prompt: "A headline about the college study in the USA says: 'Proved: asking AI for explanations makes you learn more.' 1. What did chance decide in that study? 2. What did the students choose? 3. Why does the headline go too far?"
+    rubric:
+      - {criterion: "Says chance decided who was allowed to use AI", keywords: [allowed, access, chance, random, assigned]}
+      - {criterion: "Says the students chose how they used AI", keywords: [chose, choose, how, themselves]}
+      - {criterion: "Says the headline claims a cause that the chosen use cannot prove, for example because skill or motivation may differ or because the later advantage may be chance", keywords: [cause, prove, motivation, skill, chance, pattern]}
+  # Delayed checks: offered two days after every question above has been answered once.
+  - skill: cy-explain-or-do
+    kind: explain_back
+    item:
+      available_after_days: 2
+      prompt: "From memory: describe the school study in which the same AI was set up in two ways. 1. How did the two versions differ? 2. How did each compare with the textbook group in practice, and how in the exam without AI? 3. Name one conclusion the study does not support. You do not need exact numbers."
+    rubric:
+      - {criterion: "Says one version could give answers directly and the other guided with hints", keywords: [answer, hint, guide]}
+      - {criterion: "Says both groups did better than the textbook group in practice", keywords: [practice, better, both]}
+      - {criterion: "Says that without AI the answer-giving version did worse than the textbook group and the hint version about the same", keywords: [worse, same, without, exam]}
+      - {criterion: "Names an unsupported conclusion, for example that the hint version improved learning, that AI always harms learning, or that the effect lasts", keywords: [improve, always, general, long, later]}
+  - skill: cy-explain-or-do
+    kind: transfer
+    item:
+      available_after_days: 2
+      prompt: "A software team gets a code assistant. Each person decides whether to use it. During the next month, people who use it finish more tasks than people who do not. The manager says two things. Claim 1: 'The assistant made them better programmers.' Claim 2: 'The assistant is the reason they finished more tasks.' For each claim: 1. What is the problem with it? 2. What would you change or measure to test it?"
+    rubric:
+      - {criterion: "Claim 1: says that finished tasks with the assistant do not show skill without it", keywords: [with, without, skill, alone, together]}
+      - {criterion: "Claim 1: proposes a comparison of work without the assistant, ideally also before or later", keywords: [without, test, before, later]}
+      - {criterion: "Claim 2: says people chose to use it, so users may have differed from the start", keywords: [chose, choice, differ, motivat, experience]}
+      - {criterion: "Claim 2: proposes deciding by chance who gets the assistant, or another fair comparison", keywords: [random, chance, assign, compar]}

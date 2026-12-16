@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API, endOpenSession, expectOk } from './helpers'
+import { API, endOpenSession, expectOk, openHomeMore } from './helpers'
 
 for (const width of [1280, 390]) {
  for (const action of ['proposal', 'undo']) {
@@ -19,7 +19,7 @@ for (const width of [1280, 390]) {
       const before = await (await request.get(`${API}/api/sessions/${id}`)).json()
       await page.setViewportSize({ width, height: 900 })
       await page.goto(action === 'undo' ? '/preferences' : '/')
-      if (action === 'proposal') await page.getByText(/Optional learning adjustments/).click()
+      if (action === 'proposal') { await openHomeMore(page); await page.getByText(/Optional learning adjustments/).click() }
       const review = page.getByRole('button', { name: 'Review an updated plan', exact: true }).first()
       await review.focus()
       await page.keyboard.press('Enter')
@@ -33,6 +33,7 @@ for (const width of [1280, 390]) {
       // A saved preview survives leaving Preferences or refreshing Home, without applying it.
       await page.goto('/')
       await page.reload()
+      await openHomeMore(page)
       await page.getByText(/Optional learning adjustments/).click()
       const afterReload = await (await request.get(`${API}/api/sessions/${id}`)).json()
       expect(afterReload.plan).toEqual(before.plan)

@@ -1,18 +1,16 @@
 import { useFocusPolicy } from '../features/focus/useFocusPolicy'
 import { FocusPolicy } from '../features/focus/FocusPolicy'
 import { useComfort } from '../features/sensory/comfortStore'
-import { BreakReminder, ComfortToggle, ComfortWelcome } from '../features/sensory/ComfortControls'
+import { BreakReminder, ComfortMenu, ComfortWelcome } from '../features/sensory/ComfortControls'
 import { TaskReview } from '../features/questions/TaskReview'
 import { lazy, Suspense } from 'react'
 const VisualLearning = lazy(() => import('../routes/VisualLearning'))
 import { LessonFocusContext } from '../features/session/focusContext'
 import { MainNavigation } from '../components/MainNavigation'
-import { navigationPages } from './navigation'
+import { navigationPages, surfaceFor, type Surface } from './navigation'
 import { CorrectionEditor } from '../features/questions/CorrectionEditor'
 import { Brand } from '../components/Brand'
 import { QuickNavigation } from '../components/QuickNavigation'
-import { BrowseArea } from '../features/areas/BrowseArea'
-import { AudioControls } from '../features/audio/AudioControls'
 import { LearningCompanion } from '../features/programs/LearningCompanion'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -44,37 +42,34 @@ import { Session } from '../routes/Session'
 import { Projects } from '../routes/Projects'
 const SupabaseProject = lazy(() => import('../routes/SupabaseProject').then(module => ({ default: module.SupabaseProject })))
 import { Playground } from '../routes/Playground'
-import { MODE_LABELS, useMode } from '../stores/mode'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 })
 
+/** Width of the content column itself, plus the side padding (1rem each side) around it. */
+const widthClass: Record<Surface['width'], string> = {
+  measure: 'max-w-[calc(var(--spacing-measure)+2rem)]',
+  page: 'max-w-[58rem]',
+  workbench: 'max-w-[82rem]',
+}
+
 const pageTitles: Record<string, string> = {
   ...Object.fromEntries(navigationPages),
-  '/programs': 'Knowledge projects',
-  '/projects': 'Knowledge projects',
+  '/programs': 'Projects',
   '/projects/supabase': 'Supabase and PostgreSQL',
-  '/areas': 'Learning areas',
-  '/explore': 'Explore',
-  '/corrections': 'Correction drafts',
-  '/preferences': 'Settings',
-  '/library': 'Library',
   '/search': 'Library',
   '/sources': 'Library',
   '/learn': 'Learn',
   '/practice': 'Practice',
-  '/progress': 'Progress',
   '/session': 'Learning session',
   '/task-review': 'Task review',
   '/playground/visual-learning': 'Visual learning',
-  '/review': 'Review',
   '/recap': 'Session recap',
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const learningScope = useFocusPolicy()
-  const { mode, energy } = useMode()
   const { focus: comfortFocus, setFocus: setComfortFocus } = useComfort()
   useSensory()
   const { pathname, key: routeKey } = useLocation()
@@ -121,14 +116,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       main.current?.focus()
     }
   }, [pathname, title])
-  const wide =
-    !focused &&
-    ['/playground', '/programs', '/projects', '/session'].some((path) => pathname.startsWith(path))
+  const { surface, width } = surfaceFor(routePath)
   return (
     <LessonFocusContext.Provider
       value={pathname === '/session' ? { active: focused, setActive: setFocused } : null}
     >
-      <div className={`min-h-screen ${focused ? 'shell-focus' : ''} ${comfortFocus ? 'comfort-focus' : ''}`}>
+      <div data-surface={surface} data-width={width} className={`min-h-screen ${focused ? 'shell-focus' : ''} ${comfortFocus ? 'comfort-focus' : ''}`}>
         <a href="#main-content" className="sr-only focus:not-sr-only focus:block focus:p-3 focus:bg-card">
           Skip to learning content
         </a>
@@ -138,8 +131,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </Link>
           <QuickNavigation enabled={!focused} pages={navigationPages} />
           <ParkingLotButton statusRoot={tutorEntry} />
-          <ComfortToggle />
-          <AudioControls compact header />
+          <ComfortMenu />
         </header>
         <div className="shell-workspace">
           <MainNavigation />
@@ -148,22 +140,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <div
                 role="region"
                 aria-label="Learning context and tools"
-                className={`${wide ? 'max-w-7xl' : 'max-w-4xl'} w-full mx-auto px-4 pt-4 flex flex-wrap items-center justify-between gap-2 min-w-0`}
+                className={`${widthClass[width]} w-full mx-auto px-4 min-w-0`}
               >
-                {/* A running session has its own topic and settings; browsing others only distracts there. */}
-                {pathname !== '/session' && <div className="shell-browse-context min-w-0">
-                  <BrowseArea />
-                  <p className="text-xs text-muted">
-                    {MODE_LABELS[mode].title} · energy {energy}
-                  </p>
-                </div>}
-                <div ref={setTutorEntry} className="flex flex-wrap gap-2 min-w-0" />
+                <div ref={setTutorEntry} className="shell-tutor-entry" />
               </div>
               <main
                 id="main-content"
                 ref={main}
                 tabIndex={-1}
-                className={`${wide ? 'max-w-7xl' : 'max-w-4xl'} w-full mx-auto p-4 pb-24`}
+                className={`${widthClass[width]} w-full mx-auto px-4 pb-24`}
               >
                 {pathname === '/' && <ComfortWelcome />}
                 <BreakReminder />

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('playground runs locally, keeps separate drafts and identifies stale output', async ({ page }) => {
   await page.goto('/playground')
-  await expect(page.getByRole('heading', { name: 'Coding playground' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Playground' })).toBeVisible()
   await page.getByRole('combobox', { name: 'Workspace', exact: true }).selectOption('worked')
   await page.getByRole('button', { name: 'Run code' }).click()
   await expect(page.getByText("['Ada', 'Lin']", { exact: true })).toBeVisible({ timeout: 45000 })

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHomeMore } from './helpers'
 
 for (const width of [390, 1280]) {
   test(`Home returns to recently browsed areas without learning writes ${width}`, async ({ page }, info) => {
@@ -43,6 +44,7 @@ for (const width of [390, 1280]) {
       }),
     )
     await page.goto('/')
+    await openHomeMore(page)
     if (
       (await page
         .getByText('Recently opened material', { exact: true })
@@ -53,7 +55,7 @@ for (const width of [390, 1280]) {
     const recent = page.getByRole('region', { name: 'Recently browsed areas' })
     await expect(recent.getByRole('link', { name: 'python', exact: true })).toBeVisible()
     await expect(recent.getByText(/previously visited area is unavailable/)).toBeVisible()
-    await expect(page.getByText('At least 100 reviews are due for this saved session.')).toBeVisible()
+    await expect(page.getByText(/At least 100 reviews are due\./)).toBeVisible()
     await expect(page.getByRole('button', { name: /^Continue$/ })).toBeVisible()
     await page.screenshot({ path: info.outputPath('home-recent.png'), fullPage: true })
     await recent.getByRole('link', { name: 'audio', exact: true }).focus()
@@ -61,6 +63,7 @@ for (const width of [390, 1280]) {
     await expect(page).toHaveURL(/explore\?area=audio$/)
     await expect(page.getByRole('heading', { name: 'Explore', exact: true })).toBeVisible()
     await page.goBack()
+    await openHomeMore(page)
     if (
       (await page
         .getByText('Recently opened material', { exact: true })
@@ -70,6 +73,7 @@ for (const width of [390, 1280]) {
       await page.getByText('Recently opened material', { exact: true }).click()
     await expect(recent.getByRole('link', { name: 'audio', exact: true })).toBeVisible()
     await page.reload()
+    await openHomeMore(page)
     if (
       (await page
         .getByText('Recently opened material', { exact: true })
@@ -124,6 +128,7 @@ test('recent area lookup failure offers retry without inventing reviews or stale
   )
   await page.route('**/api/sessions/current', (route) => route.fulfill({ json: null }))
   await page.goto('/')
+  await openHomeMore(page)
   if (
     (await page.getByText('Recently opened material', { exact: true }).locator('..').getAttribute('open')) ===
     null
@@ -132,14 +137,13 @@ test('recent area lookup failure offers retry without inventing reviews or stale
   const recent = page.getByRole('region', { name: 'Recently browsed areas' })
   await expect(recent.getByRole('button', { name: 'Retry recent areas' })).toBeVisible()
   await expect(recent.getByRole('link', { name: 'python', exact: true })).toHaveCount(0)
-  await expect(page.getByText(/reviews are due for this saved session/)).toHaveCount(0)
+  await expect(page.getByText(/reviews are due/)).toHaveCount(0)
   unavailable = false
   await recent.getByRole('button', { name: 'Retry recent areas' }).click()
   await expect(recent.getByRole('link', { name: /Understanding local inference/ })).toBeVisible()
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
-  await page.getByText('Session options', { exact: true }).click()
   await page.getByText(/More options · questioning style:/).click()
-  const mode = page.getByRole('group', { name: 'State mode', exact: true })
+  const mode = page.getByRole('group', { name: 'Capacity today', exact: true })
   const low = mode.getByRole('button', { name: /^Low capacity/ })
   await low.focus()
   await page.keyboard.press('Enter')

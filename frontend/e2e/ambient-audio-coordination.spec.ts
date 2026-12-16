@@ -47,9 +47,12 @@ test('ambient sound and output tests replace each other through shared controls'
   })
   await page.goto('/together')
   const shared = page.locator('header details').filter({ hasText: 'Audio controls' })
+  const comfort = page.getByRole('button', { name: 'Comfort', exact: true })
+  await comfort.click()
   await shared.locator('summary').click()
   await page.getByRole('button', { name: 'Play brown noise', exact: true }).click()
   await expect(page.locator('header').getByRole('button', { name: 'Stop ambient sound' })).toBeVisible()
+  await comfort.click()
   await shared.getByRole('button', { name: 'Test sound', exact: true }).click()
   await expect(
     page.getByText('Brown noise stopped for a sound test. Choose Play brown noise to start again.'),
@@ -57,6 +60,7 @@ test('ambient sound and output tests replace each other through shared controls'
   await expect(page.locator('header').getByRole('button', { name: 'Stop ambient sound' })).toHaveCount(0)
   await expect(page.locator('header').getByRole('button', { name: 'Stop sound test' })).toBeVisible()
   await page.getByRole('button', { name: 'Play brown noise', exact: true }).click()
+  await comfort.click()
   await expect(
     shared.getByText('Sound test stopped because brown noise started.', { exact: true }),
   ).toBeVisible()

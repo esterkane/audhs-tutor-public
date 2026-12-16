@@ -127,7 +127,7 @@ export function Together({ embedded = false, active = true }: { embedded?: boole
     <div className="grid gap-4">
       <Card>
         {!embedded && <AudioControls />}
-        <CardTitle as={embedded ? 'h2' : 'h1'}>Working alongside</CardTitle>
+        <CardTitle as={embedded ? 'h2' : 'h1'}>Quiet space</CardTitle>
         <p className={embedded ? "text-sm mt-2" : "text-2xl mt-2"}>
           {task ? `Now: ${task}` : session.data ? 'Current session' : 'No session running.'}
         </p>
@@ -160,7 +160,7 @@ export function Together({ embedded = false, active = true }: { embedded?: boole
         )}
         <p className="text-sm text-muted mt-3">
           This is a quiet work mode, not a live human companion. Nothing is scored here.
-          {ambient === 'off' ? ' Ambient sound can be enabled under Preferences.' : ''}
+          {ambient === 'off' ? ' Ambient sound can be enabled under Settings.' : ''}
         </p>
       </Card>
       {!embedded && <Card>

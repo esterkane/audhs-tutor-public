@@ -77,14 +77,10 @@ describe('Home', () => {
         <Route path="/session" element={<p>SESSION SCREEN</p>} />
       </Routes>,
     )
-    fireEvent.click(screen.getByRole('button', { name: /low capacity/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /low capacity/i }))
     fireEvent.click(screen.getByRole('button', { name: '2' }))
-    expect(screen.getByRole('button', { name: /explicit \(default\)/i })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    await waitFor(() => expect(screen.getByRole('button', { name: /start session/i })).toBeEnabled())
-    fireEvent.click(screen.getByRole('button', { name: /start session/i }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     const post = fetchMock.mock.calls.find(
       (c) => (c as unknown as [string, RequestInit])[1]?.method === 'POST',
@@ -234,9 +230,9 @@ it('puts the actual running topic and next action before optional setup', async 
   )
   renderApp(<Home />)
   const resume = await screen.findByRole('button', { name: /^Continue$/ })
-  const setup = screen.getByText('Session options').closest('summary')!
+  const setup = screen.getByText('Start something else').closest('summary')!
   expect(resume.compareDocumentPosition(setup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(screen.getByText('Next: continue your saved review.')).toBeVisible()
+  expect(screen.getByText(/Continue returns to your review and keeps your saved place\./)).toBeVisible()
   expect(setup.parentElement).not.toHaveAttribute('open')
   expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible()
 })
@@ -254,7 +250,8 @@ it('does not offer a stale local session as a verified resume after a server fai
   renderApp(<Home />)
   expect(await screen.findByText(/Could not check your saved session/)).toBeVisible()
   expect(screen.queryByRole('button', { name: /^Continue$/ })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Start session' })).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Retry session check' })).toBeVisible()
 })
 
 it('offers activation in the start card for an empty selected area without replacing the topic', async () => {
@@ -272,8 +269,8 @@ it('offers activation in the start card for an empty selected area without repla
   const activate = await screen.findByRole('link', { name: 'Review and activate a lesson' })
   expect(activate).toHaveAttribute('href', '/areas?area=empty-area')
   expect(activate.closest('[aria-label="New session"]')).not.toBeNull()
-  expect(screen.getByText('New session topic: Local models')).toBeVisible()
-  expect(screen.queryByRole('button', { name: 'Start session' })).not.toBeInTheDocument()
+  expect(screen.getByText(/has no activated lessons yet|No lesson is available in Local models/)).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
   expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/api/sessions'))).toBe(false)
 })
 
@@ -329,8 +326,8 @@ it('waits for the switched topic lookup and then starts its session', async () =
   await waitFor(() => expect(screen.getByLabelText('Knowledge area')).toBeEnabled())
   fireEvent.change(screen.getByLabelText('Knowledge area'), { target: { value: 'python' } })
   await screen.findByText('Checking your lesson selection…')
-  expect(screen.getByRole('button', { name: 'Start session' })).toBeDisabled()
-  expect(screen.queryByText(/No available lesson in this selection/)).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled()
+  expect(screen.queryByText(/No lesson is available in/)).not.toBeInTheDocument()
   expect(screen.getByLabelText('Knowledge area')).toBeDisabled()
   await waitFor(() => expect(finishLookup).toBeDefined())
   finishLookup(
@@ -339,27 +336,26 @@ it('waits for the switched topic lookup and then starts its session', async () =
       next_skill_id: 'python-lesson',
     }),
   )
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Start session' })).toBeEnabled())
-  expect(screen.getByText('New session topic: Python')).toBeVisible()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeEnabled())
+  expect(screen.getAllByText('Python variables')[0]).toBeVisible()
   expect(
     screen.getByRole('option', { name: 'Creative · needs preparation (no activated lessons)' }),
   ).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('Knowledge area'), { target: { value: 'empty' } })
   await screen.findByRole('link', { name: 'Review and activate a lesson' })
-  expect(screen.queryByRole('button', { name: 'Start session' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
   const previousLookup = finishLookup
   fireEvent.change(screen.getByLabelText('Knowledge area'), { target: { value: 'python' } })
   await screen.findByText('Checking your lesson selection…')
   await waitFor(() => expect(finishLookup).not.toBe(previousLookup))
-  await waitFor(() => expect(screen.getByText('New session topic: Python')).toBeVisible())
   finishLookup(
     jsonResponse({
       skills: [{ ...session.next_skill, id: 'python-lesson', title: 'Python variables' }],
       next_skill_id: 'python-lesson',
     }),
   )
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Start session' })).toBeEnabled())
-  fireEvent.click(screen.getByRole('button', { name: 'Start session' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('button', { name: 'Start' }))
   await screen.findByText('NEW SESSION')
   expect(posts).toHaveLength(1)
   expect(useMode.getState().skillId).toBe('python-lesson')
@@ -395,9 +391,9 @@ it('does not call a failed lesson lookup empty or offer activation as its remedy
   )
   renderApp(<Home />)
   await screen.findByRole('button', { name: 'Retry lesson selection' })
-  expect(screen.getByRole('button', { name: 'Start session' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled()
   expect(screen.queryByRole('link', { name: 'Review and activate a lesson' })).not.toBeInTheDocument()
-  expect(screen.queryByText(/No available lesson in this selection/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/No lesson is available in/)).not.toBeInTheDocument()
 })
 
 it('offers active lesson review rather than activation when the selected area has lessons but none available', async () => {
@@ -415,10 +411,10 @@ it('offers active lesson review rather than activation when the selected area ha
   renderApp(<Home />)
   expect(await screen.findByRole('link', { name: 'Review active lessons' })).toHaveAttribute('href', '/map')
   expect(
-    screen.getByText(/No lesson is available to start. Review active lessons and prerequisites/),
+    screen.getByText(/is available to start. Review active lessons and prerequisites/),
   ).toBeVisible()
   expect(screen.queryByRole('link', { name: 'Review and activate a lesson' })).not.toBeInTheDocument()
-  expect(screen.queryByText(/This topic has no activated lessons yet/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/has no activated lessons yet/)).not.toBeInTheDocument()
 })
 
 it('previews only the selected topic prepared draft and links to explicit review', async () => {
@@ -539,7 +535,7 @@ it('does not offer to start a lesson from a topic that is no longer listed', asy
   renderApp(<Home />)
   await screen.findByRole('button', { name: 'Use all my topics' })
   expect(screen.queryByText('Hidden lesson')).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Start session' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
 })
 
 const deck = { id: 'deck', title: 'Spanish words', teachable: false }
@@ -561,5 +557,5 @@ it.each([
   )
   renderApp(<Home />)
   expect(await screen.findByRole('link', { name: 'Review your lesson' })).toHaveAttribute('href', '/curriculum?draft=d1')
-  expect(screen.queryByRole('button', { name: /start session/i })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
 })

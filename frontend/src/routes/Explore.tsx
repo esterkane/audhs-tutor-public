@@ -36,7 +36,7 @@ export function Explore() {
       <Concepts key={area.id} areaId={area.id} />
     </>}
     {selected && areas.data && !area && <p role="status">This area is unavailable. Choose another learning area.</p>}
-    <Link className="underline" to={area ? `/areas?area=${encodeURIComponent(area.id)}` : '/areas'}>Prepare learning material</Link>
+    <Link className="underline" to={area ? `/areas?area=${encodeURIComponent(area.id)}` : '/areas'}>Learning areas</Link>
     <Link className="underline" to="/corpus">Open Materials and import diagnostics</Link>
   </div>
 }

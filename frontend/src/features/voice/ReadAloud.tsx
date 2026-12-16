@@ -161,7 +161,7 @@ function Speech({ text, label = 'Listen to explanation', quiet = false }: { text
       </p>
       {(muted || volume === 0) && (
         <p className="text-sm mt-1">
-          {muted ? 'Audio is muted.' : 'Audio volume is zero.'} Open Audio controls to adjust playback.
+          {muted ? 'Audio is muted.' : 'Audio volume is zero.'} Open Comfort to adjust playback.
         </p>
       )}
       {!quiet && <span className="text-xs text-muted ml-2">Local voice · no microphone · English voice</span>}

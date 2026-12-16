@@ -476,7 +476,7 @@ export function Corpus() {
   return (
     <div className="grid gap-4">
       <Card>
-        <CardTitle as="h1">Corpus</CardTitle>
+        <CardTitle as="h1">Materials</CardTitle>
         <p className="text-sm text-muted">Source records support accuracy review; they are not accepted course lessons. <Link className="underline" to="/curriculum">Create your own material from notes or uploads.</Link></p>
         {stats.isLoading && <p>Loading…</p>}
         {stats.data && (

@@ -63,6 +63,7 @@ test('reading and voice coordinate without losing received text', async ({ page,
   await expect(page.getByText('Audio stopped because voice activity started.')).toBeVisible()
   await expect(page.getByText('Keep this received explanation.', { exact: true })).toBeVisible()
   const controls = page.locator('header details').filter({ hasText: 'Audio controls' })
+  await page.getByRole('button', { name: 'Comfort', exact: true }).click()
   await controls.locator('summary').click()
   await expect(page.getByRole('banner').getByRole('button', { name: 'Stop voice activity' })).toBeVisible()
   await expect(controls.getByRole('button', { name: 'Pause reading' })).toHaveCount(0)

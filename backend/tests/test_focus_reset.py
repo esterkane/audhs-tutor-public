@@ -189,7 +189,11 @@ async def test_renewing_the_boundary_retires_newer_lessons_and_deletes_nothing(d
     new = await draft_seed(db, learner_id, KE_SEED.parent / "audhs-tutor")
     await curriculum.publish_draft(db, learner_id, new.id, expected_version=new.version)
     shown = await skill_graph.all_nodes(db, learner_id=learner_id)
-    assert {n.slug for n in shown} == {"app-remember-or-do", "app-question-path"}
+    assert {n.slug for n in shown} == {
+        "app-ai-writes",
+        "app-ask-tutor",
+        "app-find-passage",
+    }
 
 
 async def test_a_delayed_renewal_never_moves_the_boundary_back(db, learner, monkeypatch):

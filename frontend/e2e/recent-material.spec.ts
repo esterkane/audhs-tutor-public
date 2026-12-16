@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHomeMore } from './helpers'
 
 for (const width of [390, 1280]) {
   test(`recent material restores source and workspace without learning writes ${width}`, async ({ page }, info) => {
@@ -12,7 +13,8 @@ for (const width of [390, 1280]) {
     await page.goto('/playground?workspace=worked')
     await expect(page.locator('[data-capture-query="workspace=worked"]')).toBeVisible()
     await page.goto('/')
-    const recent = page.locator('details').filter({ has: page.locator('summary', { hasText: 'Recently opened material' }) })
+    const recent = page.locator('details').filter({ has: page.locator('summary', { hasText: 'Recently opened material' }) }).last()
+    await openHomeMore(page)
     await recent.locator('summary').click()
     await expect(recent.getByRole('link', { name: 'Source to revisit' })).toHaveAttribute('href', '/sources?chunk=recent-source')
     await expect(recent.getByRole('link', { name: '1. Read a worked example' })).toHaveAttribute('href', '/playground?workspace=worked')
@@ -22,11 +24,13 @@ for (const width of [390, 1280]) {
     await expect(page).toHaveURL(/workspace=worked$/)
     await page.goBack()
     await page.reload()
+    await openHomeMore(page)
     await recent.locator('summary').click()
     gone = true
     await recent.getByRole('link', { name: 'Source to revisit' }).click()
     await expect(page.getByText(/no longer in the corpus/)).toBeVisible()
     await page.goBack()
+    await openHomeMore(page)
     if (!(await recent.getByRole('button', { name: 'Clear material history' }).isVisible())) await recent.locator('summary').click()
     await recent.getByRole('button', { name: 'Clear material history' }).click()
     await expect(recent).toHaveCount(0)

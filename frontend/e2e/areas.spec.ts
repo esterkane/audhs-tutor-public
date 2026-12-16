@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHomeMore } from './helpers'
 import { API_URL } from '../playwright.config'
 
 test('areas can be renamed and selected as a goal without activating lessons', async ({ page, request }) => {
@@ -40,6 +41,7 @@ test('areas can be renamed and selected as a goal without activating lessons', a
   await expect(preference).toBeChecked()
   await preference.click()
   await page.goto('/')
+  await openHomeMore(page)
   await page.getByText('Change new-session topic', { exact: true }).click()
   await page.getByRole('combobox', { name: 'Knowledge area', exact: true }).selectOption(area.id)
   await expect(page.getByRole('combobox', { name: 'Goal', exact: true })).toHaveCount(0)

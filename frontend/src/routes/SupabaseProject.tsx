@@ -28,18 +28,18 @@ export function SupabaseProject() {
   if (prefs.data && values['modules.supabase'] !== true)
     return (
       <div className="grid gap-4 min-w-0">
-        <h1 className="text-page-title font-semibold">Supabase and PostgreSQL project</h1>
+        <h1 className="text-page-title font-semibold">Supabase and PostgreSQL</h1>
         <p>The optional Supabase module is switched off. Your saved work is kept.</p>
         <p>
-          <Link to="/preferences">Switch it on in Preferences</Link>
+          <Link to="/preferences">Switch it on in Settings</Link>
         </p>
       </div>
     )
   return (
     <div className="grid gap-4 min-w-0">
       <header>
-        <Link to="/projects">Back to knowledge projects</Link>
-        <h1 className="text-page-title font-semibold">Supabase and PostgreSQL project</h1>
+        <Link to="/projects">Back to projects</Link>
+        <h1 className="text-page-title font-semibold">Supabase and PostgreSQL</h1>
         <p>
           Work through a disposable local SQL lab. Explain your observations, check the result, and develop
           your own knowledge material. Project progress does not certify mastery.

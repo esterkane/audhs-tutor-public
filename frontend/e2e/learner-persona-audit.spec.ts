@@ -29,7 +29,7 @@ for (const width of [1280, 390]) {
       await page.keyboard.press('Enter')
       await expect(page).toHaveURL(/\/$/)
       const resume = page.getByRole('button', { name: /^Continue$/ })
-      await expect(resume).toHaveAccessibleDescription(/Next: return to your current learning step\./)
+      await expect(resume).toHaveAccessibleDescription(/Continue returns to the explanation and keeps your saved place\./)
       const homeText = await page.getByRole('main').innerText()
       await page.screenshot({ path: info.outputPath('return-home.png'), fullPage: true })
       await resume.focus()

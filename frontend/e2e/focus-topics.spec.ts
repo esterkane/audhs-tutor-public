@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHomeMore } from './helpers'
 import axe from 'axe-core'
 
 const area = (id: string, title: string, focus: boolean, active_lessons = 0, draft_ids: string[] = []) => ({
@@ -18,6 +19,7 @@ for (const width of [320, 1280]) {
       }),
     )
     await page.goto('/')
+    await openHomeMore(page)
     const topics = page.getByRole('region', { name: 'Your topics' })
     await expect(topics.getByRole('listitem')).toHaveCount(2)
     await expect(topics.getByRole('listitem').first()).toContainText('No lesson yet')

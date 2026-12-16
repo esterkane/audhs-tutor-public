@@ -85,7 +85,7 @@ function TurnSources({ turn }: { turn: TurnDone }) {
       {withheld > 0 && (
         <p className="text-muted mt-2">
           {withheld} source{withheld === 1 ? '' : 's'} withheld: flagged text from a web or untrusted tier was
-          not sent to the tutor. You can inspect it under Corpus.
+          not sent to the tutor. You can inspect it under Materials.
         </p>
       )}
     </div>

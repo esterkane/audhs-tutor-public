@@ -43,7 +43,7 @@ export function ListeningLessons() {
       </div>}
       {lessons.data && (list.length === 0 ? (
         <p className="text-sm">
-          {lessons.isError ? 'No timed transcripts in the last loaded list.' : 'No timed transcripts in the corpus yet. Ingest a lecture caption (.vtt/.srt) or a recording under Corpus.'}
+          {lessons.isError ? 'No timed transcripts in the last loaded list.' : 'No timed transcripts in the corpus yet. Ingest a lecture caption (.vtt/.srt) or a recording under Materials.'}
         </p>
       ) : (
         <label className="text-sm font-medium">

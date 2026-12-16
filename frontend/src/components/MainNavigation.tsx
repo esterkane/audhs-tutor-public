@@ -2,14 +2,33 @@ import { useEffect, useRef, useState } from 'react'
 import { BookOpen, ChartColumn, Compass, House, MessageCircle, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
-import { primaryPages } from '../app/navigation'
+import { primaryPages, surfaceFor, type Surface } from '../app/navigation'
 
 const icons = [House, BookOpen, ChartColumn, Compass, MessageCircle, Settings]
+
+const RAIL_KEY = 'audhs-rail'
+type RailChoice = Partial<Record<Surface['surface'], boolean>>
+
+/** A manual choice counts for this tab only, separately for learning screens and the workbench. */
+function readRailChoice(): RailChoice {
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(RAIL_KEY) ?? '{}')
+    if (!saved || typeof saved !== 'object') return {}
+    return Object.fromEntries(Object.entries(saved).filter(([, value]) => typeof value === 'boolean'))
+  } catch { return {} }
+}
 
 export function MainNavigation() {
   const location = useLocation()
   const path = location.pathname.replace(/\/+$/, '').toLowerCase() || '/'
-  const [collapsed, setCollapsed] = useState(false)
+  const { surface } = surfaceFor(path)
+  const [choice, setChoice] = useState(readRailChoice)
+  const collapsed = choice[surface] ?? surface === 'learn'
+  function toggle() {
+    const next = { ...choice, [surface]: !collapsed }
+    setChoice(next)
+    try { sessionStorage.setItem(RAIL_KEY, JSON.stringify(next)) } catch { /* The choice still applies on this page. */ }
+  }
   const railToggle = useRef<HTMLButtonElement>(null)
   const primaryNav = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -54,7 +73,7 @@ export function MainNavigation() {
     : ['/models', '/experiments', '/corrections', '/vocab', '/together', '/playground', '/task-review'].some(p => path === p || path.startsWith(p + '/')) ? '/preferences' : path
   return <aside className="shell-navigation-container" data-collapsed={collapsed}>
     <button ref={railToggle} className="shell-rail-toggle" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
-      aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+      aria-expanded={!collapsed} onClick={toggle}>
       {collapsed ? <PanelLeftOpen aria-hidden="true" size={20} /> : <PanelLeftClose aria-hidden="true" size={20} />}
     </button>
     <nav ref={primaryNav} className="shell-primary-navigation" aria-label="Main navigation">

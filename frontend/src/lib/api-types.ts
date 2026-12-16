@@ -8924,6 +8924,8 @@ export interface components {
       experiment?: {
         [key: string]: unknown
       } | null
+      /** Saved At */
+      saved_at?: string | null
     }
     /** SessionStart */
     SessionStart: {

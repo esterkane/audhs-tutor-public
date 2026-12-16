@@ -1,15 +1,93 @@
 import { useEffect, useRef, useState } from 'react'
+import { SlidersHorizontal, Square } from 'lucide-react'
 import { useComfort } from './comfortStore'
 import { useLocation, Link } from 'react-router-dom'
 import { Button } from '../../components/ui/button'
-import { usePreferences } from '../preferences/api'
+import { Choice } from '../../components/ui/choice'
+import { AudioControls } from '../audio/AudioControls'
+import { STOP_LABELS, useReadingControls } from '../voice/readingOwner'
+import { usePreferences, useSetPreference } from '../preferences/api'
 import { useGenerationActivity } from './generationActivity'
 
-export function ComfortToggle() {
+const displayChoices = [
+  { key: 'ui.font_scale', label: 'Text size', fallback: 'normal', options: [
+    { value: 'normal', label: 'Standard' }, { value: 'large', label: 'Large' }, { value: 'xlarge', label: 'Larger' },
+  ] },
+  { key: 'ui.theme', label: 'Theme', fallback: 'system', options: [
+    { value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' },
+  ] },
+  { key: 'ui.motion', label: 'Motion', fallback: 'off', options: [
+    { value: 'off', label: 'Off' }, { value: 'low', label: 'Reduced' }, { value: 'full', label: 'Full' },
+  ] },
+]
+
+/** The one header control for focus mode, text size, theme, motion and sound. Stop stays outside the panel. */
+export function ComfortMenu() {
   const { focus, setFocus } = useComfort()
-  return <Button variant="secondary" className="px-2 md:px-4" aria-label={focus ? 'Exit focus mode' : 'Focus mode'} title={focus ? 'Exit focus mode' : 'Focus mode'} aria-pressed={focus} onClick={() => setFocus(!focus)}>
-    <span aria-hidden="true">⛶</span><span className="hidden md:inline">{focus ? 'Exit focus mode' : 'Focus mode'}</span>
-  </Button>
+  const reading = useReadingControls((s) => s.reading)
+  const prefs = usePreferences()
+  const set = useSetPreference()
+  const { key: routeKey } = useLocation()
+  const [openAt, setOpenAt] = useState<string | null>(null)
+  const open = openAt === routeKey
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLSpanElement>(null)
+  const focusTrigger = () => trigger.current?.querySelector('button')?.focus()
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpenAt(null)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+  const values = prefs.data?.values as Record<string, unknown> | undefined
+  return (
+    <div
+      ref={root}
+      className="shell-comfort"
+      onBlur={(event) => {
+        if (event.relatedTarget instanceof Node && !root.current?.contains(event.relatedTarget)) setOpenAt(null)
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return
+        event.preventDefault()
+        event.stopPropagation()
+        setOpenAt(null)
+        focusTrigger()
+      }}
+    >
+      <span ref={trigger}>
+        <Button variant="ghost" size="sm" aria-label="Comfort" title="Comfort" aria-expanded={open} aria-controls="comfort-panel"
+          onClick={() => setOpenAt(open ? null : routeKey)}>
+          <SlidersHorizontal aria-hidden="true" size={16} strokeWidth={1.75} />
+          <span className="shell-control-label">Comfort</span>
+        </Button>
+      </span>
+      {reading && (
+        <Button variant="secondary" size="sm" aria-label={STOP_LABELS[reading.kind ?? 'reading']} title={STOP_LABELS[reading.kind ?? 'reading']}
+          onClick={() => { reading.stop(); focusTrigger() }}>
+          <Square aria-hidden="true" size={16} strokeWidth={1.75} />
+          <span className="shell-control-label">Stop</span>
+        </Button>
+      )}
+      <div id="comfort-panel" hidden={!open} role={open ? 'dialog' : undefined} aria-label="Comfort settings" className="shell-comfort-panel">
+        <Button aria-pressed={focus} onClick={() => setFocus(!focus)}>{focus ? 'Exit focus mode' : 'Focus mode'}</Button>
+        {values ? displayChoices.map(({ key, label, fallback, options }) => (
+          <Choice key={key} segmented label={label} options={options} value={String(values[key] ?? fallback)}
+            onChange={(value) => set.mutate({ key, value })} />
+        )) : prefs.isError ? (
+          <div role="alert">
+            <p>Could not load your display settings. They are kept.</p>
+            <Button size="sm" onClick={() => void prefs.refetch()} disabled={prefs.isFetching}>Retry</Button>
+          </div>
+        ) : <p role="status">Loading your display settings…</p>}
+        {set.isError && <p role="alert">Could not save this setting. The earlier value is kept. Choose again to retry.</p>}
+        <AudioControls compact />
+        <Link className="underline" to="/preferences">All settings</Link>
+      </div>
+    </div>
+  )
 }
 
 export function BreakReminder() {
@@ -63,7 +141,7 @@ export function BreakReminder() {
       <Button variant="secondary" onClick={dismiss}>Keep learning</Button>
       <Link to="/together" onClick={dismiss} className="underline">Open the quiet break space</Link>
     </div>
-    <p className="text-sm text-muted">Your session stays open. Change or turn off reminders in Preferences.</p>
+    <p className="text-sm text-muted">Your session stays open. Change or turn off reminders in Settings.</p>
   </aside>
 }
 
@@ -79,7 +157,7 @@ export function ComfortWelcome() {
   }
   if (!show) return null
   return <aside aria-label="Reading comfort" className="rounded border border-line p-3 mb-4">
-    <p>Make this space comfortable: adjust motion and text size in Preferences. Decorative effects are off.</p>
+    <p>Make this space comfortable: adjust motion and text size in Settings. Decorative effects are off.</p>
     <div className="flex flex-wrap gap-3 items-center"><Link to="/preferences" onClick={dismiss} className="underline">Adjust reading comfort</Link><Button variant="ghost" onClick={dismiss}>Skip comfort setup</Button></div>
   </aside>
 }

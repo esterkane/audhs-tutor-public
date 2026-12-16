@@ -1,6 +1,5 @@
 import { DisclosureSummary } from '../../components/ui/disclosure'
-import { Volume2, VolumeX } from 'lucide-react'
-import { claimReading, updateReading, useReadingControls } from '../voice/readingOwner'
+import { STOP_LABELS, claimReading, updateReading, useReadingControls } from '../voice/readingOwner'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/button'
 import { bindOutput, useAudioSettings } from './settings'
@@ -13,19 +12,11 @@ const ACTIVITY_LABELS = {
   test: 'Sound test',
   visualizer: 'Visualizer sound',
 }
-const STOP_LABELS = {
-  reading: 'Stop reading',
-  clip: 'Stop clip',
-  voice: 'Stop voice activity',
-  ambient: 'Stop ambient sound',
-  test: 'Stop sound test',
-  visualizer: 'Stop visualizer sound',
-}
 
-export function AudioControls({ compact = false, header = false }: { compact?: boolean; header?: boolean }) {
+/** `compact` is the copy inside the Comfort menu; the header shows its Stop button next to Comfort. */
+export function AudioControls({ compact = false }: { compact?: boolean }) {
   const reading = useReadingControls((s) => s.reading)
   const { volume, muted, rate, saved, update } = useAudioSettings()
-  const summary = useRef<HTMLElement>(null)
   const cleanup = useRef<(() => void) | null>(null)
   const [status, setStatus] = useState('')
   useEffect(() => () => cleanup.current?.(), [])
@@ -118,33 +109,27 @@ export function AudioControls({ compact = false, header = false }: { compact?: b
                   : 'Pause reading'}
           </Button>
         )}
-        <Button
-          size="sm"
-          onClick={() => {
-            reading.stop()
-            if (compact) summary.current?.focus()
-          }}
-        >
-          {STOP_LABELS[reading.kind ?? 'reading']}
-        </Button>
+        {!compact && (
+          <Button size="sm" onClick={reading.stop}>
+            {STOP_LABELS[reading.kind ?? 'reading']}
+          </Button>
+        )}
       </div>
     </div>
   )
-  const Summary = header ? 'summary' : DisclosureSummary
   return (
-    <div className={`${header ? 'shell-audio' : ''} min-w-0 max-w-full`} data-active={Boolean(reading)}>
+    <div className="min-w-0 max-w-full">
       {compact && activity}
-      <details className={header ? "text-sm" : "my-2 text-sm rounded-panel border border-line bg-card [&[open]>summary>svg]:rotate-90"}>
-        <Summary ref={summary} className={header ? "cursor-pointer" : undefined} title="Audio controls">
-          {header && (muted || volume === 0 ? <VolumeX aria-hidden="true" size={18} /> : <Volume2 aria-hidden="true" size={18} />)}
-          <span className={header ? "shell-control-label" : undefined}>Audio controls
+      <details className="my-2 text-sm rounded-panel border border-line bg-card [&[open]>summary>svg]:rotate-90">
+        <DisclosureSummary title="Audio controls">
+          Audio controls
           {compact
             ? muted || volume === 0
               ? ' · muted'
               : ''
-            : ` · ${muted || volume === 0 ? 'muted' : `${Math.round(volume * 100)}%`} · ${rate}×`}</span>
-        </Summary>
-        <div className={header ? undefined : "px-3 pb-3"}>
+            : ` · ${muted || volume === 0 ? 'muted' : `${Math.round(volume * 100)}%`} · ${rate}×`}
+        </DisclosureSummary>
+        <div className="px-3 pb-3">
         {!compact && activity}
         <div className="flex flex-wrap items-center gap-3 mt-2">
           <label className="min-w-0 max-w-full">

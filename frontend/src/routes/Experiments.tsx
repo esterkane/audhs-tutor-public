@@ -162,7 +162,7 @@ export function Experiments() {
   return (
     <div ref={content} tabIndex={-1} role="region" aria-label="Experiments" className="grid gap-4">
       <Card>
-        <CardTitle as="h1">Experiments (n-of-1)</CardTitle>
+        <CardTitle as="h1">Experiments</CardTitle>
         <StudyConditions />
         <p className="text-sm text-muted mb-3">
           Compare two ways of learning on matched skills or sessions. You start it, you stop it, and you read

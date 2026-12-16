@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHomeMore } from './helpers'
 
 for (const width of [390, 1280]) test(`adaptation choices and undo remain explicit ${width}`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 900 })
@@ -20,6 +21,7 @@ for (const width of [390, 1280]) test(`adaptation choices and undo remain explic
     else { undone = true; await route.fulfill({ json: { entries: [] } }) }
   })
   await page.goto('/')
+  await openHomeMore(page)
   await page.getByText('Optional learning adjustments (1)', { exact: true }).click()
   await expect(page.getByText('Several recent attempts used hints.', { exact: true })).toBeVisible()
   await expect(page.getByText('tutor.representation_default', { exact: true })).not.toBeVisible()

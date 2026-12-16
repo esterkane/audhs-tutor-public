@@ -20,7 +20,7 @@ for (const width of [320, 1280]) test(`learning pages expose their current activ
     const heading = page.locator('main h1')
     await expect(heading).toHaveCount(1)
     await expect(heading).toContainText('Learn:')
-    expect(await heading.evaluate(el => getComputedStyle(el).fontSize)).toBe('22px')
+    expect(await heading.evaluate(el => getComputedStyle(el).fontSize)).toBe('28px')
     await heading.scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath('learning-heading.png') })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)

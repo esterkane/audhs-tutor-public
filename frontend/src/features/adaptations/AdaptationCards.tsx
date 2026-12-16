@@ -12,7 +12,7 @@ const CHOICES: Array<{ decision: Decision; label: string; hint: string }> = [
     label: 'Try for this session',
     hint: 'Reverts when the next session starts; you may be asked again.',
   },
-  { decision: 'default', label: 'Make this my default', hint: 'Stays until you undo it in Preferences.' },
+  { decision: 'default', label: 'Make this my default', hint: 'Stays until you undo it in Settings.' },
   { decision: 'no', label: 'Not now', hint: 'May be suggested again in 14 days.' },
   { decision: 'never', label: "Don't suggest this again", hint: 'Never for this pattern.' },
 ]
@@ -30,7 +30,7 @@ export function AdaptationCards({ origin, collapsed = false }: { origin?: 'plann
         <Card key={c.id} className="min-w-0 border-accent">
           <CardTitle>Suggestion: {c.what}</CardTitle>
           <p className="text-sm">{c.why}</p>
-          <p className="text-sm text-muted mt-1">Nothing changes until you choose. Review applied adjustments in Preferences.</p>
+          <p className="text-sm text-muted mt-1">Nothing changes until you choose. Review applied adjustments in Settings.</p>
           {c.pref === 'session.plan' && c.plan_state === 'ready' && <PlanPreview proposal={c} />}
           {c.pref === 'session.plan' && (c.plan_state === 'stale' || (decide.variables?.id === c.id && decide.error instanceof ApiError && decide.error.code === 'stale_plan')) && <PlanRecovery id={c.id} />}
           {c.plan_state === 'ended' && <p className="text-sm">This session has ended. Its plan is kept in history.</p>}

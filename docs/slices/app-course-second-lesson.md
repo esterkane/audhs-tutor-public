@@ -1,6 +1,6 @@
 # Second lesson about this app: "What happens when you ask the tutor?"
 
-2026-12-16. Skill `app-question-path` in `seeds/audhs-tutor/`, rewritten in new words from lesson A01 of the owner's
+2026-12-16. Skill `app-ask-tutor` in `seeds/audhs-tutor/`, rewritten in new words from lesson A01 of the owner's
 learning pack. It replaces the pack's seven-layer architecture path with five steps a learner can see, and turns the
 pack's question about a missing search engine into a table of what appears on the screen.
 

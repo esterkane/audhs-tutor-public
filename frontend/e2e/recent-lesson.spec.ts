@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { API, endOpenSession, expectOk } from './helpers'
+import { API, endOpenSession, expectOk, openHomeMore } from './helpers'
 
 test.afterEach(async ({ request }) => { await endOpenSession(request) })
 for (const width of [390, 1280]) test(`recent lesson checks the server checkpoint ${width}`, async ({ page, request }, info) => {
@@ -17,7 +17,8 @@ for (const width of [390, 1280]) test(`recent lesson checks the server checkpoin
   const writes: string[] = []
   page.on('request', req => { if (req.method() !== 'GET' && req.url().includes('/api/sessions')) writes.push(req.url()) })
   async function openThought() {
-    const recent = page.locator('details').filter({ has: page.locator('summary', { hasText: 'Recently opened material' }) })
+    const recent = page.locator('details').filter({ has: page.locator('summary', { hasText: 'Recently opened material' }) }).last()
+    await openHomeMore(page)
     await recent.locator('summary').click()
     const original = recent.getByRole('button', { name: /Open original lesson/ })
     await original.focus(); await page.keyboard.press('Enter')

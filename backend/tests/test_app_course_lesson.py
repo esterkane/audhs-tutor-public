@@ -1,121 +1,69 @@
-"""The course about this app: inactive until activated, shown as written, true to the code."""
+"""The course about AI and this app: inactive until activated, shown as written, true to the code."""
 
 import shutil
 from pathlib import Path
-from uuid import uuid4
 
+import pytest
 import yaml
 from sqlalchemy import func, select
 
-from app.db.models import (
-    Assessment,
-    AssessmentRubric,
-    CompetencyEvidence,
-    LearningObject,
-    ReviewItem,
-)
+from app.db.models import Assessment, LearningObject
 from app.kernel import curriculum, skill_graph
 from app.kernel.learner import get_or_create_owner
 from app.kernel.seed import draft_seed
-from app.kernel.skill_graph import MASTERY_UNLOCK
-from app.models_ai import registry
+from app.knowledge.repository import rrf
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED = ROOT / "seeds" / "audhs-tutor"
-SLUG = "app-remember-or-do"
+SLUG = "app-ai-writes"
 
 
-async def test_lesson_is_an_inactive_draft_then_reads_as_written(client, db) -> None:
+@pytest.mark.parametrize(
+    ("slug", "parts", "picture"),
+    [
+        (SLUG, 6, "next-word"),
+        ("app-ask-tutor", 6, "question-path"),
+        ("app-find-passage", 7, "two-searches"),
+    ],
+)
+async def test_lessons_are_inactive_then_read_as_written(client, db, slug, parts, picture) -> None:
     owner = await get_or_create_owner(db)
     draft = await draft_seed(db, owner.id, SEED)
     assert draft.status == "draft" and draft.area_id
     assert not [p for p in draft.validation_json if p["level"] == "error"]
-    assert await skill_graph.get_node_by_slug(db, SLUG) is None
+    assert await skill_graph.get_node_by_slug(db, slug) is None
     await curriculum.publish_draft(db, owner.id, draft.id, expected_version=draft.version)
-    node = await skill_graph.get_node_by_slug(db, SLUG)
-    assert node is not None
-    reading = (await client.get(f"/api/knowledge-material/skills/{node.id}/reading")).json()
-    sections = {s["title"]: s["text"] for s in reading["sections"]}
-    assert list(sections)[0] == "The main point" and list(sections)[-1] == "What you can do"
-    assert len(sections) == 7
-    assert "](/lessons/two-records.svg)" in sections["Two records"]
-    assert (ROOT / "frontend" / "public" / "lessons" / "two-records.svg").is_file()
-    assert "| 75% | 56% |" in sections["Good today is not good next week"]
-    progress = (await client.get("/api/assess/progress", params={"skill_id": node.id})).json()
-    assert progress == {"answered": 0, "total": 6, "later_ready": 0}
-
-
-async def test_the_records_change_exactly_as_the_lesson_says(client, db, fake_local) -> None:
-    text = (SEED / "sources" / "remember-it-or-do-it.md").read_text(encoding="utf-8")
-    assert f"know the earlier one to {MASTERY_UNLOCK:.0%}" in text
-    await registry.seed_defaults(db, installed_ollama_tags={"llama3.1:8b"})
-    owner = await get_or_create_owner(db)
-    draft = await draft_seed(db, owner.id, SEED)
-    await curriculum.publish_draft(db, owner.id, draft.id, expected_version=draft.version)
-    node = await skill_graph.get_node_by_slug(db, SLUG)
-    assert node is not None
-    session = (await client.post("/api/sessions", json={"mode": "steady", "energy": 3})).json()
-    where = {"session_id": session["id"]}
-    rows = (
-        await db.scalars(select(Assessment).where(Assessment.skill_id == node.id).order_by("id"))
-    ).all()
-    choice = [r for r in rows if r.kind == "mcq"]
-    open_questions = [r for r in rows if r.kind == "explain_back"]
-
-    async def answer(row: Assessment, value: str, hints: int = 0) -> dict:
-        shown = (await client.get(f"/api/assess/items/{row.id}", params=where)).json()
-        body = {"assessment_id": row.id, "answer": value, "hint_count": hints}
-        reply = await client.post(
-            "/api/assess/attempt",
-            json={**where, **body, "content_version": shown["content_version"]},
-            headers={"Idempotency-Key": str(uuid4())},
-        )
-        assert reply.status_code == 200, reply.text
-        return reply.json()
-
-    async def records() -> tuple[list[tuple[str, float, float]], int]:
-        evidence = await db.scalars(select(CompetencyEvidence))
-        cards = await db.scalar(select(func.count()).select_from(ReviewItem))
-        return [(e.dimension, e.score, e.weight) for e in evidence], int(cards or 0)
-
-    for hints, row in enumerate(choice[:2]):  # the second one with a hint
-        await answer(row, str(row.item_json["answer"]), hints)
-    assert await records() == ([("recall", 1.0, 1.0)] * 2, 2)
-
-    rubric = await db.get(AssessmentRubric, open_questions[0].rubric_id)
-    assert rubric is not None
-    fake_local.structured = {
-        "criterion_results": [
-            {"criterion": c["criterion"], "passed": True, "evidence": "synthetic"}
-            for c in rubric.criteria_json
-        ],
-        "confidence": 0.95,
-        "feedback": "Synthetic feedback.",
-        "next_step": "Synthetic next step.",
-    }
-    out = await answer(open_questions[0], "The plan says when, the record says what was shown.")
-    assert out["outcome"] == "provisional_feedback"
-    assert await records() == ([("recall", 1.0, 1.0)] * 2, 2)  # the AI's praise changes nothing
-
-    calls = len(fake_local.calls)
-    await answer(open_questions[1], "I don't know")
-    evidence, cards = await records()
-    assert len(evidence) == 3 and evidence[2][1] == 0.0 and cards == 3
-    assert len(fake_local.calls) == calls  # no AI was asked
-
-
-async def test_the_second_lesson_reads_as_written_and_locks_nothing(client, db) -> None:
-    owner = await get_or_create_owner(db)
-    draft = await draft_seed(db, owner.id, SEED)
-    await curriculum.publish_draft(db, owner.id, draft.id, expected_version=draft.version)
-    node = await skill_graph.get_node_by_slug(db, "app-question-path")
+    first = await skill_graph.next_skill(db, owner.id)
+    assert first is not None and first.slug == SLUG  # the course starts with how AI works
+    node = await skill_graph.get_node_by_slug(db, slug)
     assert node is not None and await skill_graph.is_unlocked(db, owner.id, node.id)
     reading = (await client.get(f"/api/knowledge-material/skills/{node.id}/reading")).json()
     titles = [s["title"] for s in reading["sections"]]
-    assert titles[0] == "The main point" and titles[-1] == "What you can do" and len(titles) == 6
-    assert (ROOT / "frontend" / "public" / "lessons" / "question-path.svg").is_file()
+    assert titles[0] == "The main point" and titles[-1] == "What you can do"
+    assert len(titles) == parts
+    assert any(f"](/lessons/{picture}.svg)" in s["text"] for s in reading["sections"])
+    assert (ROOT / "frontend" / "public" / "lessons" / f"{picture}.svg").is_file()
     progress = (await client.get("/api/assess/progress", params={"skill_id": node.id})).json()
-    assert progress == {"answered": 0, "total": 6, "later_ready": 0}
+    assert progress == {"answered": 0, "total": 5, "later_ready": 0}
+
+
+def test_the_simple_points_give_the_same_winner_as_the_app() -> None:
+    """Each entry: places on the two lists. The lesson's 1, 1/2, 1/3 and the real formula agree."""
+    cases = {
+        "table": {"A": (1, 3), "B": (2, 1), "C": (3, 2)},
+        "worked example": {"X": (1, 2), "Y": (4, 1)},
+        "exercise": {"P": (2, 2), "Q": (1, 3)},
+        "question": {"R": (1, 3), "S": (2, 1), "T": (3, 2)},
+    }
+    for name, places in cases.items():
+        simple = {p: sum(1 / place for place in pair) for p, pair in places.items()}
+        lists = []
+        for i in (0, 1):
+            at = {pair[i]: p for p, pair in places.items()}
+            lists.append([at.get(n, f"other-{i}-{n}") for n in range(1, max(at) + 1)])
+        for k in (1, 60):  # 1 is what Qdrant's own fusion uses, 60 the offline adapter
+            real = [p for p in rrf(lists, k) if p in places]
+            assert real == sorted(simple, key=lambda p: -simple[p]), (name, k)
 
 
 async def test_adding_a_lesson_keeps_the_first_one_and_its_questions(db, tmp_path) -> None:

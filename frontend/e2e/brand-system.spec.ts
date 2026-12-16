@@ -35,9 +35,9 @@ test('brand and quick navigation reflow at 320px with enlarged text', async ({ p
     document.documentElement.style.fontSize = '200%'
     await document.fonts.ready
   })
-  const trigger = page.locator('header').getByRole('button', { name: 'Search or go to' })
+  const trigger = page.locator('header').getByRole('button', { name: 'Search and go to' })
   await trigger.click()
-  const dialog = page.getByRole('dialog', { name: 'Search or go to' })
+  const dialog = page.getByRole('dialog', { name: 'Search and go to' })
   await expect(dialog).toBeVisible()
   const input = dialog.getByRole('searchbox')
   await input.fill('skill')

@@ -136,7 +136,7 @@ export function Curriculum() {
           <p className="text-sm mt-2">
             No course material yet.{' '}
             <Link to="/corpus" className="underline">
-              Import files in Corpus
+              Import files in Materials
             </Link>{' '}
             first.
           </p>

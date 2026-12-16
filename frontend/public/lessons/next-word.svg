@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 372" width="476" height="521" font-family="system-ui, sans-serif" text-anchor="middle">
+  <rect width="340" height="372" rx="10" fill="#fbfaf6"/>
+  <path d="M150 70V96M150 214V240M150 292V314" stroke="#4b635b" stroke-width="2"/>
+  <path d="M150 102l-6-9h12zM150 246l-6-9h12zM150 320l-6-9h12z" fill="#4b635b"/>
+  <path d="M276 340H312V42H284" fill="none" stroke="#4b635b" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M278 42l9-6v12z" fill="#4b635b"/>
+  <g stroke="#4b635b" stroke-width="1.5">
+    <rect x="24" y="14" width="252" height="56" rx="8" fill="#fff"/>
+    <rect x="24" y="104" width="252" height="110" rx="8" fill="#e2eee8"/>
+    <rect x="24" y="248" width="252" height="44" rx="8" fill="#f6e5cb"/>
+    <rect x="24" y="322" width="252" height="36" rx="8" fill="#fff"/>
+  </g>
+  <g fill="#1c2b26" font-size="15">
+    <text x="150" y="37" font-weight="600">1. Text so far</text><text x="150" y="58">I drink a cup of …</text>
+    <text x="150" y="127" font-weight="600">2. Guess the next word</text>
+    <g text-anchor="start"><text x="42" y="153">coffee</text><text x="42" y="177">black</text><text x="42" y="201">tea</text></g>
+    <g text-anchor="end"><text x="264" y="153">64%</text><text x="264" y="177">18%</text><text x="264" y="201">4%</text></g>
+    <text x="150" y="275" font-weight="600">3. Pick one: coffee</text>
+    <text x="150" y="345">4. Add it and start again</text>
+  </g>
+  <g fill="#4b635b"><rect x="100" y="142" width="112" height="12" rx="2"/><rect x="100" y="166" width="32" height="12" rx="2"/><rect x="100" y="190" width="8" height="12" rx="2"/></g>
+</svg>

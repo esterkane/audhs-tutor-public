@@ -174,7 +174,7 @@ it('a current resume failure releases the sound-test owner and explains the erro
   expect(screen.getByText('Sound test failed: output unavailable')).toBeInTheDocument()
 })
 
-it('keeps compact playback controls visible with settings closed and restores focus after Stop', () => {
+it('shows the current activity above the closed settings in the Comfort menu and leaves Stop to the header', () => {
   const view = render(<AudioControls compact />)
   let release!: () => void
   act(() => {
@@ -182,9 +182,6 @@ it('keeps compact playback controls visible with settings closed and restores fo
     updateReading(release, { kind: 'voice', status: 'Listening locally', stop: release })
   })
   expect(view.container.querySelector('details')).not.toHaveAttribute('open')
-  const stop = screen.getByRole('button', { name: 'Stop voice activity' })
-  expect(stop.closest('details')).toBeNull()
-  fireEvent.click(stop)
-  expect(view.container.querySelector('summary')).toHaveFocus()
+  expect(screen.getByText('Voice activity: Listening locally').closest('details')).toBeNull()
   expect(screen.queryByRole('button', { name: 'Stop voice activity' })).not.toBeInTheDocument()
 })

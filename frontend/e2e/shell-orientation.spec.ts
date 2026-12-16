@@ -12,7 +12,7 @@ for (const width of [1280, 390, 320]) test(`six destinations and grouped pages p
     const box = await nav.boundingBox()
     expect(box!.y + box!.height).toBeCloseTo(900, 0)
   } else {
-    await page.getByRole('button', { name: 'Collapse navigation' }).click()
+    await page.getByRole('button', { name: 'Collapse navigation' }).click() // Practice is a workbench page: labels first.
     await expect(nav.getByRole('link', { name: 'Library' })).toBeVisible()
     await page.getByRole('button', { name: 'Expand navigation' }).focus()
     await page.setViewportSize({ width: 390, height: 900 })
@@ -27,7 +27,7 @@ for (const width of [1280, 390, 320]) test(`six destinations and grouped pages p
   await expect(ask).toBeVisible()
   await ask.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Ask the tutor', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ask', exact: true })).toBeVisible()
   await expect(ask).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('textbox', { name: 'Your question', exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('ask-navigation.png'), fullPage: true })

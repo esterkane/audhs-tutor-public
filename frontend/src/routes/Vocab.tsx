@@ -13,10 +13,10 @@ export function Vocab() {
     <div className="grid gap-4">
       <ListeningLessons />
       <Card>
-        <CardTitle as="h1">Vocabulary decks</CardTitle>
+        <CardTitle as="h1">Vocabulary</CardTitle>
         <p className="text-sm text-muted mb-2">
           Cards are spaced like everything else. They appear only in the language block of a session (switch
-          on "Plan a language block" under Preferences).
+          on "Plan a language block" under Settings).
         </p>
         <Button variant="ghost" size="sm" aria-disabled={decks.isFetching} aria-busy={decks.isFetching}
           onClick={() => { if (!decks.isFetching) void decks.refetch() }}>

@@ -1,59 +1,68 @@
 # Course about this app, rewritten lesson by lesson from the owner's learning pack (since 2026-12-16) and
 # checked against the code. Evidence and limits: docs/slices/app-course-*.md. Lessons do not lock each other.
+# Every question is about AI or this app, and explains its own words (owner feedback, 2026-12-16).
 domain: ai_ml
 area: audhs-tutor
 course: "How this app works (seed)"
 
 skills:
-  - slug: app-remember-or-do
-    title: Remember it or do it?
-    description: Why remembering something does not show that you can use it, and why this app keeps two records.
+  - slug: app-ai-writes
+    title: How does AI write an answer?
+    description: An AI model guesses the next piece of text. Why this works so well, and why it can invent things.
     success_criteria:
-      - Tell apart remembering, explaining, using, and using in a new situation.
-      - Say what the review plan is for and what the skill record is for.
-      - Name a check that would show whether someone can really do something.
-    # Only remembering can be recorded for this lesson: AI-checked open answers get advice, and an explicit
-    # "I don't know" is recorded without points (the lesson says both).
-    assessment_requirements: {dimensions: [recall], min_items: 3}
-    example_applications: [judging your own progress, reading a training certificate, planning what to practise next]
+      - Say in your own words how the model makes a sentence.
+      - Say why an invented answer can sound normal.
+      - Name one way to check an answer that does not depend on the AI itself.
+    assessment_requirements: {dimensions: [recall], min_items: 4}
+    example_applications: [judging a chat answer, writing better questions, explaining AI to someone else]
     prerequisites: []
-  - slug: app-question-path
+  - slug: app-ask-tutor
     title: What happens when you ask the tutor?
     description: The path of a question through the app, what the AI does in it, and what you still have to check.
     success_criteria:
       - Say which step the AI model does and which steps the program does.
       - Use what you see on the screen to say which step probably had a problem.
       - Say what a source number shows and what it does not show.
-    assessment_requirements: {dimensions: [recall], min_items: 3}
+    assessment_requirements: {dimensions: [recall], min_items: 4}
     example_applications: [using any chat assistant, finding the cause of a problem, checking an answer with sources]
+    prerequisites: []
+  - slug: app-find-passage
+    title: How does the app find the right passage?
+    description: Two ways to search, how their lists are combined, and why a place at the top is not proof.
+    success_criteria:
+      - Say which search helps with an exact code and which helps with a question in your own words.
+      - Combine two short lists by place and say which passage wins.
+      - Say why a passage at the top can still be wrong or not fit.
+    assessment_requirements: {dimensions: [recall], min_items: 4}
+    example_applications: [searching your own notes, asking a chat assistant with sources, judging search results]
     prerequisites: []
 
 learning_objects:
-  - skill: app-remember-or-do
-    concept: Remembering and being able to do
-    goal: Say why a good memory score is not proof of a skill, and choose a check that fits the skill.
-    source_files: [remember-it-or-do-it.md]
+  - skill: app-ai-writes
+    concept: Writing by predicting the next piece of text
+    goal: Say how an AI model makes an answer, and why a good-sounding answer still has to be checked.
+    source_files: [how-ai-writes-an-answer.md]
     examples:
       - |-
-        **First aid.** Ana can name all the steps for helping someone who does not breathe.
+        **An invented source.** We asked the tutor model: "Which article did Marta Velinden publish in 1994 about bees?" We had made up this person. The model answered with a full title and the name of a journal.
 
-        1. **What has she shown?** That she remembers the steps.
-        2. **What is still open?** Whether she can do them on a practice doll.
-        3. **Which check fits?** Let her do it on the doll, without the list. A few weeks later, let her do it again.
+        1. **What does the model do?** It writes what usually follows such a question: a title and a journal.
+        2. **Why does it look so real?** Titles and journals in its training texts look like this.
+        3. **How do you notice it?** Not from the text. You have to look for the article.
       - |-
-        **Your own record.** A lesson shows a full bar, and you answered only choice questions.
+        **Same question, another answer.** We asked three times for a name for a small cafe. The answers were "The Nook", "The Nook" and "The Perch".
 
-        1. **What does the bar show?** You recognised or remembered the right answers.
-        2. **What does it not show?** Whether you can explain or use the idea.
-        3. **What can you do?** Close the lesson and try one example that is not in it.
+        1. **Why not always the same?** When the model picks the next piece, a little chance can be mixed in.
+        2. **Is one of them wrong?** No. Many names fit.
+        3. **When is this a problem?** When only one answer is right, for example a date.
     exercises:
-      - "Choose one thing you learned this month. Write one sentence that shows you remember it. Then write one small task that would show you can use it."
-      - "A course promises: 'After our quiz you can secure your home network.' First step, done for you: the quiz has only choice questions, so it can show remembering. Your turn: which task would show that a person can really do it?"
+      - "Ask the tutor about a book whose title you have just made up. Does it say that it does not know the book, or does it invent something?"
+      - "Write the start of a sentence for which nearly everyone would choose the same next word. Then write one where many words fit. For which one would the model be more sure?"
     success_criteria:
-      - Names what was shown and what is still open.
-      - Chooses a task that matches the skill, not only the words.
+      - Says that the model continues a text, and does not look facts up in a list.
+      - Keeps "sounds right" and "is true" apart.
 
-  - skill: app-question-path
+  - skill: app-ask-tutor
     concept: The path of a question
     goal: Say who does what when you ask the tutor, and where you need to check for yourself.
     source_files: [what-happens-when-you-ask.md]
@@ -77,132 +86,186 @@ learning_objects:
       - Names the step, not only "the AI".
       - Opens the passage before trusting a source number.
 
-assessments:
-  - skill: app-remember-or-do
-    kind: mcq
-    item:
-      question: "Tom can recite what each traffic sign means. He has never driven. What has he shown?"
-      options: ["That he can drive in easy traffic", "That he remembers the signs", "That he will drive well after one lesson", "Nothing that is useful"]
-      answer: 1
-      explanation: "Reciting shows remembering. It is useful for driving later, but whether he can drive is still open."
-  - skill: app-remember-or-do
-    kind: mcq
-    item:
-      question: "Which question does the review plan answer?"
-      options: ["How good are you at this skill?", "Did you understand the lesson?", "Which topic is the most important?", "When should you see this again?"]
-      answer: 3
-      explanation: "The review plan only sets the next date. What you have shown so far is in the skill record."
-  - skill: app-remember-or-do
-    kind: mcq
-    item:
-      question: "You write a very good open answer, and the AI says it is right. What happens to your skill record?"
-      options: ["It stays the same, because the AI that checks can be wrong", "It goes up, because the AI confirmed the answer", "It goes down, because open answers are harder", "It is full, because explaining is the highest skill"]
-      answer: 0
-      explanation: "The feedback is advice. This also has a disadvantage: a really good explanation is missing from your record."
-  - skill: app-remember-or-do
-    kind: mcq
-    item:
-      question: "Lea gets 95% in a word test on Monday. She wants to find out whether she will still know the words next month. What helps?"
-      options: ["Repeat the same test on Monday evening", "Read the word list once more", "Take another test in a month", "Nothing, 95% already shows it"]
-      answer: 2
-      explanation: "A result today does not tell you what will be left later. Only a later test shows that."
-  - skill: app-remember-or-do
-    kind: explain_back
-    item:
-      prompt: "A friend asks: 'Why does your app need two records? One score would be enough.' 1. What is the review plan for? 2. What is the skill record for? 3. Give one example where a person remembers something but cannot use it."
-    rubric:
-      - {criterion: "Says the review plan decides when something comes back", keywords: [when, again, later, date, repeat]}
-      - {criterion: "Says the skill record keeps what a person has shown they can do", keywords: [shown, can do, skill, able]}
-      - {criterion: "Gives an example of someone who remembers something but cannot use it", keywords: [remember, know, cannot, "can't", but]}
-  - skill: app-remember-or-do
-    kind: explain_back
-    item:
-      prompt: "In this app, a correct answer after a hint counts in the skill record like a correct answer without a hint. 1. Why can that be misleading? 2. What would you change?"
-    rubric:
-      - {criterion: "Says that with a hint it is not clear what the person can do alone", keywords: [alone, without, help, own]}
-      - {criterion: "Proposes a sensible change, for example marking helped answers or asking again later without help", keywords: [mark, label, separate, again, later, less]}
-  # Later questions: offered two days after every question above has been answered once.
-  - skill: app-remember-or-do
-    kind: explain_back
-    item:
-      available_after_days: 2
-      prompt: "From memory: 1. Which four kinds of 'knowing' did the lesson tell apart? 2. Which two records does the app keep, and what is each one for? 3. Name one way in which the records can be wrong."
-    rubric:
-      - {criterion: "Names remembering, explaining, using, and using in a new situation, in any words", keywords: [remember, explain, use, new]}
-      - {criterion: "Names the review plan and the skill record and says what each is for", keywords: [review, skill, when, shown]}
-      - {criterion: "Names one known limit: open answers do not count, hints are hardly visible, or limits such as the 60% estimate were chosen and not tested", keywords: [open, hint, help, "60", chosen]}
-  - skill: app-remember-or-do
-    kind: transfer
-    item:
-      available_after_days: 2
-      prompt: "A company gives all employees a 20-minute video about fake emails. After it, 98% pass a quiz with choice questions. The manager says: 'Our people can now recognise fake emails.' 1. What does the 98% show? 2. What does it not show? 3. How would you find out, and when?"
-    rubric:
-      - {criterion: "Says the quiz shows that people remember or recognise what the video said", keywords: [remember, recognise, recognize, video, quiz]}
-      - {criterion: "Says it does not show how they act with real emails in daily work", keywords: [real, work, act, email, do]}
-      - {criterion: "Proposes a realistic task, for example harmless test emails", keywords: [test, task, send, example, real]}
-      - {criterion: "Places the check some time later, not only directly after the video", keywords: [later, week, month, after]}
+  - skill: app-find-passage
+    concept: Searching by words and by meaning
+    goal: Choose words that help the search, and judge for yourself whether a passage fits.
+    source_files: [how-the-app-finds-a-passage.md]
+    examples:
+      - |-
+        **Two lists, one winner.** Passage X is at place 1 for words and place 2 for meaning. Passage Y is at place 1 for meaning, but at place 4 for words.
 
-  - skill: app-question-path
+        1. **Points for X:** 1 + 0.5 = 1.5
+        2. **Points for Y:** 1 + 0.25 = 1.25
+        3. **Result:** X comes first. Each one won a list, but X is higher on the other list.
+      - |-
+        **At the top and still wrong.** You ask: "Which AI model does this app use?" The first passage says: "The app uses model A." It is from an old note. Since then the model was changed.
+
+        1. **Does it fit the question?** Yes, very well. That is why it is at the top.
+        2. **Is it true today?** The search does not know. It compared words and meaning, not the date.
+        3. **What helps?** Look at the date of the passage, or check the settings of the app.
+    exercises:
+      - "Open the Ask page and then 'Attach local sources (optional)'. Search twice for the same thing: first with one single word, then with a whole question. Compare the two lists. Which passages fit better?"
+      - "Passage P is at place 2 for words and place 2 for meaning. Passage Q is at place 1 for words and place 3 for meaning. First step, done for you: P gets 0.5 + 0.5 = 1. Your turn: how many points does Q get (place 3 gives 0.33), and who comes first?"
+    success_criteria:
+      - Adds points by place, not by the scores of the two searches.
+      - Separates "fits the question" from "is true".
+
+assessments:
+  - skill: app-ai-writes
     kind: mcq
     item:
-      question: "Which step does the AI model do that writes your answer?"
-      options: ["It saves the answer in your history", "It decides which passages go into the packet", "It writes text from the packet it was given", "It changes your skill record"]
-      answer: 2
-      explanation: "Finding passages, packing, saving and keeping records are done by the program. The model writes."
-  - skill: app-question-path
-    kind: mcq
-    item:
-      question: "An answer contains the source number [2]. What has the program checked?"
-      options: ["That passage 2 was in the packet", "That passage 2 proves the sentence", "That the answer is correct", "That a person has read passage 2"]
-      answer: 0
-      explanation: "The number only shows where to look. Whether the passage supports the sentence is something you see when you read it."
-  - skill: app-question-path
-    kind: mcq
-    item:
-      question: "You get an error message instead of an answer, but the lesson text still opens. What fits best?"
-      options: ["Your lessons were deleted", "The search or the AI model is not running", "You asked the question in the wrong way", "Your skill record is too low"]
+      question: "How does an AI model write an answer?"
+      options: ["It looks up the answer in a list of facts", "It guesses the next small piece of text, again and again", "It copies a text that a person wrote for this question", "It searches the internet for every sentence"]
       answer: 1
-      explanation: "The lesson text needs neither the search nor the model. So it still opens when one of them is not running."
-  - skill: app-question-path
+      explanation: "The model continues the text piece by piece. Some apps add a search, but the writing itself still works like this."
+  - skill: app-ai-writes
     kind: mcq
     item:
-      question: "An hour ago you told the tutor something important. Now it answers as if it did not know. What is the most likely reason?"
-      options: ["The tutor is ignoring you", "Your skill record was deleted", "It was not in the new small packet for this question", "The model is still learning your history"]
+      question: "The model continues 'The capital of France is' with 'Paris' and gives it 95%. What does the 95% mean?"
+      options: ["The sentence is 95% true", "95% of people asked this question", "The model has read 95% of all texts about France", "The model finds 'Paris' a very likely next word here"]
+      answer: 3
+      explanation: "The percentage is about how well the word continues the text. Paris is also true, but the number does not prove that."
+  - skill: app-ai-writes
+    kind: mcq
+    item:
+      question: "You ask an AI who wrote a certain book. You made up the title yourself. The AI names an author. Why?"
+      options: ["A name fits well after such a question, so it writes one", "It wants to trick you", "It found the book in a secret library", "The app is broken"]
+      answer: 0
+      explanation: "The model writes what usually follows. It does not notice by itself that there is no such book."
+  - skill: app-ai-writes
+    kind: mcq
+    item:
+      question: "The AI gave you a wrong date. You ask: 'Why did you write that?' It gives a good-sounding reason. What do you know now?"
+      options: ["The real reason inside the model", "That the date is right after all", "Only what sounds like a good reason", "That the model has learned from its mistake"]
       answer: 2
-      explanation: "For each question the model gets a new small packet, not your whole history. If something matters, write it into your question again."
-  - skill: app-question-path
+      explanation: "The reason is written in the same way as every other text. It can be right, but it is not a look inside the model."
+  - skill: app-ai-writes
     kind: explain_back
     item:
-      prompt: "A friend says: 'The AI in your app knows everything about me and decides what I learn next.' 1. What does the model really get to see? 2. Who keeps the records? 3. What does the model do?"
+      prompt: "A friend says: 'The AI wrote it so clearly, so it must be true.' What do you answer? Two or three sentences are enough."
     rubric:
-      - {criterion: "Says the model sees only a small packet for each question, not the whole history", keywords: [packet, small, only, not, history]}
-      - {criterion: "Says the program, not the model, keeps the records", keywords: [program, code, app, records, saves]}
-      - {criterion: "Says the model writes the answer", keywords: [write, writes, text, answer]}
-  - skill: app-question-path
-    kind: explain_back
-    item:
-      prompt: "'A wrong answer does not look like an error.' 1. Explain this sentence in your own words. 2. Why can the program not notice it? 3. What can you do?"
-    rubric:
-      - {criterion: "Says that a false answer can be fluent and complete, with no warning", keywords: [fluent, good, sounds, normal, no warning, no error]}
-      - {criterion: "Says the program checks steps or source numbers, not whether a sentence is true", keywords: [check, step, number, true, meaning]}
-      - {criterion: "Names a useful action, for example opening the passage or comparing with another source", keywords: [open, read, passage, source, compare, check]}
+      - {criterion: "Says that the model writes text that fits or sounds likely", keywords: ["fits", "likely", "guess", "next", "sounds"]}
+      - {criterion: "Says that clear or good-sounding text can still be wrong", keywords: ["wrong", "false", "invent", "not true", "check"]}
   # Later questions: offered two days after every question above has been answered once.
-  - skill: app-question-path
+  - skill: app-ai-writes
     kind: explain_back
     item:
       available_after_days: 2
-      prompt: "From memory: 1. Which steps does a question take in this app? 2. Which step is AI writing? 3. What does a source number not tell you?"
+      prompt: "Without looking: how does an AI model write a sentence, and why can it invent something? Use your own words."
     rubric:
-      - {criterion: "Names finding passages, packing, writing and saving, in any words", keywords: [find, search, pack, write, save]}
-      - {criterion: "Says the model only writes the answer", keywords: [model, ai, writes, answer]}
-      - {criterion: "Says the number does not show that the passage supports the sentence", keywords: [support, true, says, prove, correct]}
-  - skill: app-question-path
+      - {criterion: "Says the model predicts or guesses the next piece of text step by step", keywords: ["next", "guess", "predict", "piece", "word"]}
+      - {criterion: "Says something can be invented because it fits, not because it is true", keywords: ["fits", "sounds", "true", "invent", "likely"]}
+  - skill: app-ai-writes
     kind: transfer
     item:
       available_after_days: 2
-      prompt: "A city has a chat assistant for questions about rubbish collection. It searches the city's documents, and an AI model writes the reply. Anna asks when paper is collected in her street. She gets a friendly, clear reply with a link. She puts out the paper, and nobody comes. 1. Name two different steps where the mistake could have happened. 2. For each step, say what you would look at to find out. 3. What could Anna have checked before?"
+      prompt: "An online shop uses an AI chat to answer questions about returning goods. It tells a customer: 'You have 60 days.' The real rule is 30 days. How could this happen, and what should the shop change?"
     rubric:
-      - {criterion: "Names the search or the documents as one possible place, for example an old or wrong document", keywords: [search, document, old, wrong, passage, street]}
-      - {criterion: "Names the writing by the model as another possible place, for example a date that is not in the document", keywords: [model, ai, wrote, invent, date]}
-      - {criterion: "Says what to look at for each step, for example which document was found and whether it says the same as the reply", keywords: [look, compare, which, found, says]}
-      - {criterion: "Says Anna could have opened the link and compared it with the reply", keywords: [link, open, read, compare, check]}
+      - {criterion: "Explains that the model may have written a number that sounds likely instead of the real rule", keywords: ["guess", "likely", "sounds", "invent", "number"]}
+      - {criterion: "Suggests giving the model the real rule, linking to it, or having important answers checked", keywords: ["rule", "text", "give", "link", "check", "person"]}
+
+  - skill: app-ask-tutor
+    kind: mcq
+    item:
+      question: "You ask the tutor a question in this app. Which part of the work does the AI model do?"
+      options: ["It saves the answer", "It chooses which of your lessons are shown", "It writes the text of the answer", "It keeps the record of what you have learned"]
+      answer: 2
+      explanation: "The AI writes. Searching, saving and keeping records are done by ordinary program code."
+  - skill: app-ask-tutor
+    kind: mcq
+    item:
+      question: "The tutor's answer ends with the number [1]. What does this number tell you?"
+      options: ["The app gave the AI a text with this number. You still have to check whether it says the same", "The answer is correct", "A person has checked the answer", "The AI is 100% sure"]
+      answer: 0
+      explanation: "The number shows you where to look. Open the text and compare it with the answer."
+  - skill: app-ask-tutor
+    kind: mcq
+    item:
+      question: "This morning you told the tutor: 'I already know Python.' Now it explains Python from the beginning. What is the most likely reason?"
+      options: ["It did not believe you", "The AI is learning your data slowly", "Python was deleted from the app", "For each question the AI gets only a small selection of information, and your sentence was not in it"]
+      answer: 3
+      explanation: "The AI does not see your whole history. If something matters, write it into your new question."
+  - skill: app-ask-tutor
+    kind: mcq
+    item:
+      question: "Which of these problems can the app NOT notice by itself?"
+      options: ["The AI model is not running", "A sentence in the answer is false", "The answer could not be saved", "The answer stopped in the middle"]
+      answer: 1
+      explanation: "The app notices when a step fails. A false sentence is not a failed step. It looks like any other sentence."
+  - skill: app-ask-tutor
+    kind: explain_back
+    item:
+      prompt: "The tutor gives you an answer with the source number [1]. How do you find out whether the source really says this? Describe what you would do."
+    rubric:
+      - {criterion: "Opens or reads the source text behind the number", keywords: ["open", "read", "click", "look", "passage", "source"]}
+      - {criterion: "Compares it with the sentence in the answer", keywords: ["compare", "same", "says", "match", "answer"]}
+  # Later questions: offered two days after every question above has been answered once.
+  - skill: app-ask-tutor
+    kind: explain_back
+    item:
+      available_after_days: 2
+      prompt: "Without looking: what happens in this app between your question and the tutor's answer? Name the steps you remember."
+    rubric:
+      - {criterion: "Says that the app searches for matching texts", keywords: ["search", "find", "text", "passage", "lesson"]}
+      - {criterion: "Says that the AI model writes the answer from what it is given", keywords: ["write", "model", "ai", "answer"]}
+  - skill: app-ask-tutor
+    kind: transfer
+    item:
+      available_after_days: 2
+      prompt: "A city uses an AI chat that searches the city's documents and then writes a reply. It gives someone the wrong day for paper collection. Name two places where the mistake could have happened."
+    rubric:
+      - {criterion: "Names the search or the documents, for example an old or wrong document", keywords: ["search", "document", "old", "wrong", "found"]}
+      - {criterion: "Names the writing by the AI, for example a day that is not in the document", keywords: ["write", "wrote", "ai", "model", "invent"]}
+
+  - skill: app-find-passage
+    kind: mcq
+    item:
+      question: "This app searches your lessons in two ways: by exact words and by meaning. You search for the error code ZX-81. Which way helps more?"
+      options: ["By meaning, because it understands codes", "By exact words, because it looks for exactly this code", "Neither. Codes cannot be searched", "Both the same, because they do the same"]
+      answer: 1
+      explanation: "A code has hardly any meaning of its own. The search for exact words finds the texts that contain it."
+  - skill: app-find-passage
+    kind: mcq
+    item:
+      question: "You ask the tutor: 'Why does AI make things up?' Your lesson says: 'A model can invent facts.' The important words are different. Which search can still find it?"
+      options: ["The search by exact words", "No search", "The search by meaning", "Only a person"]
+      answer: 2
+      explanation: "'Make things up' and 'invent' mean the same. The search by meaning compares what texts are about."
+  - skill: app-find-passage
+    kind: mcq
+    item:
+      question: "The app joins two result lists. Place 1 gives 1 point, place 2 gives 0.5, place 3 gives 0.33. Text S is at place 2 on one list and place 1 on the other. Text R is at place 1 and place 3. Which text comes first?"
+      options: ["S, with 1.5 points", "R, with 1.33 points", "Both have the same points", "You cannot say"]
+      answer: 0
+      explanation: "S gets 0.5 + 1 = 1.5. R gets 1 + 0.33 = 1.33. A text that is high on both lists wins."
+  - skill: app-find-passage
+    kind: mcq
+    item:
+      question: "The app's search puts a text at the top. What do you know for sure?"
+      options: ["The text is true", "It is the newest text", "A person has chosen it", "The app calculated that it fits your question best"]
+      answer: 3
+      explanation: "The place is only about fitting. Whether the text is true and up to date is something you have to check."
+  - skill: app-find-passage
+    kind: explain_back
+    item:
+      prompt: "You ask this app about baking bread, but all your lessons are about computers. The search still returns a text about computers. Why does this happen, and why can it lead to a bad answer?"
+    rubric:
+      - {criterion: "Says the search returns the closest text even when nothing really fits", keywords: ["closest", "nearest", "best", "always", "nothing fits"]}
+      - {criterion: "Says the AI may then write an answer that does not fit or is invented", keywords: ["answer", "wrong", "invent", "not fit", "sounds"]}
+  # Later questions: offered two days after every question above has been answered once.
+  - skill: app-find-passage
+    kind: explain_back
+    item:
+      available_after_days: 2
+      prompt: "Without looking: why does this app search in two ways and not only one? Give one example for each way."
+    rubric:
+      - {criterion: "Says exact words help with things like names, codes or numbers", keywords: ["exact", "code", "name", "number", "word"]}
+      - {criterion: "Says the search by meaning helps when the same idea is said in other words", keywords: ["meaning", "other words", "same idea", "similar"]}
+  - skill: app-find-passage
+    kind: transfer
+    item:
+      available_after_days: 2
+      prompt: "A hospital wants an AI search for its instructions. Nurses type 'form 27-B', but also 'patient fell out of bed, what now?'. Someone wants to use only the search by meaning. What could go wrong, and what would you suggest?"
+    rubric:
+      - {criterion: "Says that exact numbers such as form 27-B could be missed or mixed up", keywords: ["27", "form", "number", "exact", "miss"]}
+      - {criterion: "Suggests using both ways of searching together", keywords: ["both", "together", "two", "combine", "word"]}

@@ -20,7 +20,7 @@ export function TaskReview() {
   const requestedReturn = params.get('returnTo') ?? ''
   const returnTo = requestedReturn.startsWith('/') && !requestedReturn.startsWith('//') && !requestedReturn.includes('\\') ? requestedReturn : '/progress'
   return <div className="grid gap-4 max-w-3xl min-w-0 break-words">
-    <h1 className="text-page-title font-semibold">Review task and rubric</h1>
+    <h1 className="text-page-title font-semibold">Task review</h1>
     <p>This records your review of the content. It is not an answer, a grade or evidence that you understand the topic. Past results stay unchanged.</p>
     <Link to={returnTo}>{returnTo === '/progress' ? 'Back to Progress' : 'Return to previous activity'}</Link>
     {assessment ? <Review key={assessment} assessment={assessment} /> : <p>Open a task’s Question practice options and choose Review task and rubric.</p>}

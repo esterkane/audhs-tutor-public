@@ -8,8 +8,8 @@ for (const width of [320, 1280]) {
     const header = page.locator('header')
     expect((await header.boundingBox())!.height).toBeLessThanOrEqual(49)
     await expect(header.getByText(/Browse area/)).toHaveCount(0)
-    await expect(page.getByText(/Browse area/).first()).toBeVisible()
-    for (const name of ['Search or go to', 'Save for later']) {
+    await expect(page.getByText(/Browse area/)).toHaveCount(0)
+    for (const name of ['Search and go to', 'Save for later']) {
       const control = header.getByRole('button', { name, exact: true })
       const box = await control.boundingBox()
       expect(box!.height).toBeGreaterThanOrEqual(44)
@@ -21,6 +21,8 @@ for (const width of [320, 1280]) {
       await expect(control).toBeFocused()
     }
     await page.screenshot({ path: info.outputPath('compact-header.png'), fullPage: true })
+    await page.getByRole('button', { name: 'Comfort', exact: true }).focus()
+    await page.keyboard.press('Enter')
     const audio = header.locator('summary')
     await audio.focus()
     await page.keyboard.press('Enter')

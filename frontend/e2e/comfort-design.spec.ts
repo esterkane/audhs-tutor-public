@@ -9,7 +9,7 @@ for (const width of [390, 1280]) {
     try {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/preferences')
-      await page.getByRole('button', { name: 'Extra large', exact: true }).click()
+      await page.getByRole('button', { name: 'Larger', exact: true }).click()
       await expect(page.locator('html')).toHaveAttribute('data-text-size', 'xl')
       await page.getByRole('button', { name: 'full', exact: true }).click()
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'off') // OS reduce ceiling
@@ -20,6 +20,7 @@ for (const width of [390, 1280]) {
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('data-text-size', 'xl')
       await expect(page.locator('html')).toHaveAttribute('data-effects', 'off')
+      await page.getByRole('button', { name: 'Comfort', exact: true }).click()
       await page.getByRole('button', { name: 'Focus mode', exact: true }).click()
       await expect(page.locator('html')).toHaveAttribute('data-focus', 'on')
       const exit = page.getByRole('button', { name: 'Exit focus mode', exact: true })
@@ -27,9 +28,13 @@ for (const width of [390, 1280]) {
       await exit.focus()
       expect(await exit.evaluate(el => getComputedStyle(el).outlineWidth)).toBe('3px')
       await page.reload()
+      await page.getByRole('button', { name: 'Comfort', exact: true }).click()
       await expect(exit).toBeVisible()
+      // The first Escape closes the panel, the second leaves focus mode.
       await page.keyboard.press('Escape')
-      await expect(page.getByRole('button', { name: 'Focus mode', exact: true })).toBeVisible()
+      await expect(page.getByRole('dialog', { name: 'Comfort settings' })).toBeHidden()
+      await expect(page.locator('html')).toHaveAttribute('data-focus', 'on')
+      await page.keyboard.press('Escape')
       await expect(page.locator('html')).toHaveAttribute('data-focus', 'off')
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'off')

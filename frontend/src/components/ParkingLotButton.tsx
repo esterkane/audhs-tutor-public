@@ -81,12 +81,12 @@ export function ParkingLotButton({ statusRoot }: { statusRoot?: HTMLElement | nu
     <Dialog.Root open={open} onOpenChange={next => { setOpen(next); if (next) { setRequestedContext(undefined); setCaptureNotice(''); sourceTrigger.current = null } }}>
       <Dialog.Trigger asChild>
         <Button
-          variant="outline"
-          className="bg-card"
+          variant="ghost"
+          size="sm"
           aria-label="Save for later"
           title="Save a thought for later"
         >
-          <Bookmark aria-hidden="true" size={18} /><span className="shell-control-label">Save for later</span>
+          <Bookmark aria-hidden="true" size={16} strokeWidth={1.75} /><span className="shell-control-label">Save for later</span>
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>

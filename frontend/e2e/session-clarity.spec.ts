@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API, endOpenSession, expectOk, currentSession, openSessionTools } from './helpers'
+import { API, endOpenSession, expectOk, currentSession, openSessionTools, openHomeMore } from './helpers'
 
 test.beforeEach(async ({ request }) => {
   await endOpenSession(request)
@@ -86,6 +86,7 @@ test('context, optional confidence, saved labels and stopping without recap', as
   await page.getByRole('button', { name: 'Ask me again later' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Ask me later list' })).toBeVisible()
   await page.getByRole('button', { name: 'Change topic' }).click()
+  await openHomeMore(page)
   await page.getByText('Change new-session topic', { exact: true }).click()
   await expect(page.getByRole('combobox', { name: 'Knowledge area' })).toBeVisible()
   expect(await currentSession(request)).toBeNull()

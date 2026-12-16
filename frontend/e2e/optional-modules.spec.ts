@@ -28,7 +28,7 @@ test('a module switched off disappears and returns with its writing', async ({ p
     await page.addScriptTag({ content: axe.source })
     expect(await page.evaluate(async () => (await (window as unknown as { axe: typeof axe }).axe.run('main')).violations)).toEqual([])
 
-    await page.getByRole('link', { name: 'Change this in Preferences' }).click()
+    await page.getByRole('link', { name: 'Change this in Settings' }).click()
     await page.getByRole('switch', { name: /^Elasticsearch module/ }).click()
     await expect(page.getByRole('switch', { name: /^Elasticsearch module/ })).toBeChecked()
     await page.goto('/projects')
@@ -46,7 +46,7 @@ test('the Supabase page explains a switched-off module', async ({ page, request 
   try {
     await page.goto('/projects/supabase')
     await expect(page.getByText('The optional Supabase module is switched off. Your saved work is kept.')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Switch it on in Preferences' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Switch it on in Settings' })).toBeVisible()
   } finally {
     await set(true)
   }

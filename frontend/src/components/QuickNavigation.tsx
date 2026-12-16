@@ -40,14 +40,14 @@ export function QuickNavigation({ pages, enabled = true }: { enabled?: boolean; 
   const phrase = query.trim()
   const matching = pages.filter(([path, title]) => (title + (path === '/library' ? ' search sources material' : '')).toLocaleLowerCase().includes(phrase.toLocaleLowerCase()))
   return <>
-    <Button variant="outline" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Search or go to" onClick={open}><Search aria-hidden="true" size={18} /><span className="shell-control-label">Search or go to</span></Button>
+    <Button variant="ghost" size="sm" aria-label="Search and go to" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Search and go to" onClick={open}><Search aria-hidden="true" size={16} strokeWidth={1.75} /><span className="shell-control-label">Search</span></Button>
     <dialog ref={dialog} aria-labelledby="quick-navigation-title" aria-describedby="quick-navigation-help"
       className="m-auto w-full max-w-lg max-h-[85dvh] overflow-hidden rounded-lg border border-line bg-card text-fg p-0 backdrop:bg-fg/30"
       onCancel={event => { event.preventDefault(); close() }}
       onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close() } }}>
       <div className="flex max-h-[85dvh] flex-col">
       <div className="shrink-0 border-b border-line p-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="quick-navigation-title" className="text-lg font-semibold">Search or go to</h2>
+        <h2 id="quick-navigation-title" className="text-lg font-semibold">Search and go to</h2>
         <Button onClick={() => close()}>Close</Button>
       </div>
       <div className="min-h-0 overflow-y-auto p-4">

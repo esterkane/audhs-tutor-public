@@ -1,25 +1,28 @@
 import type { SessionOut } from '../../lib/api'
 import { BLOCK_LABELS } from '../plan/api'
 
-/** A checkpoint says where to return, not which work was completed or how much time remains. */
+const DAY = 86_400_000
+
+/** "today", "yesterday" or "2 days ago", by calendar day. Nothing when the time is unknown. */
+function savedWhen(value: string | null | undefined, now = new Date()) {
+  const saved = value ? new Date(value) : null
+  if (!saved || Number.isNaN(saved.getTime())) return null
+  const midnight = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+  const days = Math.max(0, Math.round((midnight(now) - midnight(saved)) / DAY))
+  return days === 0 ? 'saved today' : days === 1 ? 'saved yesterday' : `saved ${days} days ago`
+}
+
+/** Where the saved session stands. A checkpoint says where to return, not which work was completed. */
 export function ResumeContext({ session }: { session: SessionOut }) {
-  const state = session.state
+  const { state, plan } = session
   const index = state?.block_index
-  const block = !state?.plan_complete && state?.block_status === 'running' && index != null ? session.plan?.[index] : null
-  const phase = state?.phase
-  const step = phase === 'teach' ? 'Explanation'
-    : phase === 'assess' ? 'Understanding check'
-    : phase === 'review' ? 'Review'
-    : phase === 'challenge' ? 'Challenge'
-    : phase === 'practice' ? 'Practice'
-    : phase === 'recap' ? 'Recap' : null
-  const minutes = block?.planned_min
-  return <>
-    {block && typeof block.type === 'string' && <p className="text-sm mt-2">
-      Saved activity: {BLOCK_LABELS[block.type] ?? 'Learning activity'}{step ? ` · ${step}` : ''}.
-    </p>}
-    {typeof minutes === 'number' && Number.isFinite(minutes) && minutes > 0 && <p className="text-sm text-muted">
-      Planned activity: about {minutes} min. This is the original plan, not time remaining.
-    </p>}
-  </>
+  const block = !state?.plan_complete && state?.block_status === 'running' && index != null ? plan?.[index] : null
+  const parts = [
+    block && index != null && `Block ${index + 1} of ${plan.length}`,
+    block && typeof block.type === 'string' && (BLOCK_LABELS[block.type] ?? 'Learning block'),
+    savedWhen(session.saved_at),
+  ].filter(Boolean)
+  if (!parts.length) return null
+  const text = parts.join(' · ')
+  return <p className="text-sm text-muted">{text[0].toUpperCase() + text.slice(1)}</p>
 }

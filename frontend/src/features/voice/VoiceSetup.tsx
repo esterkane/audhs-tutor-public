@@ -157,7 +157,7 @@ export function VoiceSetup() {
         {r.retain_audio
           ? `recordings kept ${r.retention_days} days`
           : 'recordings deleted after transcription'}{' '}
-        (Preferences › Voice).
+        (Settings › Voice).
       </p>
     </Card>
   )

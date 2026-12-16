@@ -13,10 +13,10 @@ it('shows only focus topics and gives the real state of each', () => {
   data.areas = [area('Ready', true, 1), area('Waiting', true, 0, ['n1', 'd1'], ['d1']), area('Notes', true, 0, ['n2']), area('Empty', true), area('Qdrant', false, 3)]
   render(<MemoryRouter><FocusTopics /></MemoryRouter>)
   expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-    'ReadyAbout Ready1 active lesson',
-    'WaitingAbout WaitingLesson waiting for your review',
-    'NotesAbout NotesContinue your saved material',
-    'EmptyAbout EmptyNo lesson yet',
+    'Ready1 active lesson',
+    'WaitingLesson waiting for your review',
+    'NotesContinue your saved material',
+    'EmptyNo lesson yet',
   ])
   expect(screen.getByRole('link', { name: 'Ready' })).toHaveAttribute('href', '/explore?area=Ready')
   expect(screen.getByRole('link', { name: 'Lesson waiting for your review' })).toHaveAttribute('href', '/curriculum?draft=d1')

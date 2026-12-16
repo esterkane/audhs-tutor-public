@@ -231,7 +231,8 @@ it('shared controls pause, resume and stop the same reading without regenerating
   )
   fireEvent.click(screen.getByRole('button', { name: 'Listen to explanation' }))
   await waitFor(() => expect(audio.enqueue).toHaveBeenCalledOnce())
-  fireEvent.click(screen.getAllByRole('button', { name: 'Pause reading', hidden: true })[0])
+  // The shared control appears one render after the first passage is queued.
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Pause reading', hidden: true }))[0])
   await waitFor(() =>
     expect(screen.getAllByRole('button', { name: 'Resume reading', hidden: true })).toHaveLength(1),
   )

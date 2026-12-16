@@ -46,7 +46,7 @@ function optionLabel(key: string, value: string) {
   if (key === 'ui.break_reminder') return value === '0' ? 'Off' : `${value} minutes`
   if (key === 'ui.font_scale')
     return (
-      ({ normal: 'Standard', large: 'Large', xlarge: 'Extra large' } as Record<string, string>)[value] ??
+      ({ normal: 'Standard', large: 'Large', xlarge: 'Larger' } as Record<string, string>)[value] ??
       value
     )
   if (key === 'tutor.persona')
@@ -86,7 +86,7 @@ function effectHint(key: string): string | undefined {
   if (key === 'tutor.persona' || key === 'tutor.response_language')
     return 'Applies to new tutor replies across courses, Ask and research. Optional and reversible; saved material, sources, teaching mode and grading stay unchanged.'
   if (key.startsWith('modules.'))
-    return 'Shows or hides this subject in Knowledge projects, the knowledge map and new material. Switching it off keeps everything you wrote.'
+    return 'Shows or hides this subject in Projects, the knowledge map and new material. Switching it off keeps everything you wrote.'
   if (key === 'ui.motion')
     return 'Your operating system’s reduced-motion setting always takes precedence. Off disables transitions; low keeps movement restrained.'
   if (key === 'ui.break_reminder')
@@ -102,7 +102,7 @@ function effectHint(key: string): string | undefined {
   if (key === 'session.default_mode')
     return 'Preselection on Home for a new session; it does not change an active session.'
   if (key === 'session.socratic_default')
-    return 'This saved default is not applied automatically yet. Choose the questioning style in Home → Session options for each session.'
+    return 'This saved default is not applied automatically yet. Choose the questioning style in Home → More options for each session.'
 }
 
 function numericValue(key: string, value: unknown) {
@@ -143,9 +143,9 @@ export function Preferences() {
         <details className="my-3"><summary className="cursor-pointer">Advanced settings and learning tools</summary>
           <nav aria-label="Advanced settings and learning tools" className="grid gap-3 mt-3">
             {[
-              ['/models', 'Models and local setup'], ['/experiments', 'Experiments'], ['/corrections', 'Correction drafts'],
-              ['/playground', 'Coding playground'], ['/playground/visual-learning', 'Visual learning'],
-              ['/vocab', 'Vocabulary'], ['/together', 'Work alongside'], ['/practice', 'Practice'], ['/review', 'Review'],
+              ['/models', 'Models'], ['/experiments', 'Experiments'], ['/corrections', 'Correction drafts'],
+              ['/playground', 'Playground'], ['/playground/visual-learning', 'Visual learning'],
+              ['/vocab', 'Vocabulary'], ['/together', 'Quiet space'], ['/practice', 'Practice'], ['/review', 'Review'],
             ].map(([href,label])=><Link key={href} className="inline-flex min-h-11 items-center underline" to={href}>{label}</Link>)}
           </nav>
         </details>
@@ -164,9 +164,9 @@ export function Preferences() {
         <details className="my-3"><summary className="cursor-pointer">Advanced settings and learning tools</summary>
           <nav aria-label="Advanced settings and learning tools" className="grid gap-3 mt-3">
             {[
-              ['/models', 'Models and local setup'], ['/experiments', 'Experiments'], ['/corrections', 'Correction drafts'],
-              ['/playground', 'Coding playground'], ['/playground/visual-learning', 'Visual learning'],
-              ['/vocab', 'Vocabulary'], ['/together', 'Work alongside'], ['/practice', 'Practice'], ['/review', 'Review'],
+              ['/models', 'Models'], ['/experiments', 'Experiments'], ['/corrections', 'Correction drafts'],
+              ['/playground', 'Playground'], ['/playground/visual-learning', 'Visual learning'],
+              ['/vocab', 'Vocabulary'], ['/together', 'Quiet space'], ['/practice', 'Practice'], ['/review', 'Review'],
             ].map(([href,label])=><Link key={href} className="inline-flex min-h-11 items-center underline" to={href}>{label}</Link>)}
           </nav>
         </details>

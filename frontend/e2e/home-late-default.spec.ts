@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API, endOpenSession } from './helpers'
+import { API, endOpenSession, openHomeMore } from './helpers'
 
 // Preferences live in the shared sandbox, not in Playwright's fresh browser context.
 let previousMode: string
@@ -29,7 +29,6 @@ for (const width of [390, 1280]) {
     try {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
-      await page.getByText('Session options', { exact: true }).click()
       const novelty = page.getByRole('button', { name: /Novelty Fresh material/ })
       await novelty.focus()
       await page.keyboard.press('Enter')
@@ -39,7 +38,6 @@ for (const width of [390, 1280]) {
       await received
       await page.waitForTimeout(150)
       await expect(novelty).toHaveAttribute('aria-pressed', 'true')
-      await expect(page.getByText(/Novelty · energy 3 · Direct explanations/)).toBeVisible()
       expect(await (await request.get(`${API}/api/sessions/current`)).json()).toBeNull()
       expect((await (await request.get(`${API}/api/preferences`)).json()).values['session.default_mode']).toBe('low_capacity')
       await novelty.scrollIntoViewIfNeeded()
@@ -53,8 +51,8 @@ test('saved mode still preselects Home before an explicit choice', async ({ page
   await endOpenSession(request)
   expect((await request.put(`${API}/api/preferences`, { data: { key: 'session.default_mode', value: 'low_capacity' } })).ok()).toBe(true)
   await page.goto('/')
-  await expect(page.getByText(/Low capacity · energy 3 · Direct explanations/)).toBeVisible()
-  await page.getByText('Session options', { exact: true }).click()
   await expect(page.getByRole('button', { name: /Low capacity Shortest useful path/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('Preselected from your default (Preferences). Change it freely.', { exact: true })).toBeVisible()
+  await openHomeMore(page)
+  await page.getByText(/More options · questioning style:/).click()
+  await expect(page.getByText('Capacity is preselected from your default (Settings). Change it freely.', { exact: true })).toBeVisible()
 })

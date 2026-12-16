@@ -20,7 +20,7 @@ export function AlongsideMode({ sessionId, active = true }: { sessionId: string;
 function SessionAlongside({ sessionId, active = true }: { sessionId: string; active?: boolean }) {
   const [state, setState] = useState(() => restore(sessionId))
   return <div>
-    <Disclosure label="Work alongside" open={state.open} onToggle={event => {
+    <Disclosure label="Quiet space" open={state.open} onToggle={event => {
       const open = event.currentTarget.open
       if (open === state.open) return
       let available = true

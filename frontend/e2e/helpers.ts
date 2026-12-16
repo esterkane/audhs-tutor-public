@@ -34,7 +34,7 @@ export async function expectSameSession(
   expect(now).toEqual(saved && { ...saved, due_reviews: now?.due_reviews })
 }
 
-/** Every test starts and ends with no open session, so Home offers "Start session". */
+/** Every test starts and ends with no open session, so Home offers "Start". */
 export async function endOpenSession(request: APIRequestContext) {
   const s = await currentSession(request)
   if (s?.id) {
@@ -55,9 +55,17 @@ export async function openRedirectedLibrary(page: Page, path: '/search' | '/sour
   await expect(page.locator('main')).toBeFocused()
 }
 
+/** Everything besides the one main step on Home sits in a single disclosure. */
+export async function openHomeMore(page: Page) {
+  const summary = page.locator('#home-more > summary')
+  await expect(summary).toBeVisible()
+  if ((await summary.locator('..').getAttribute('open')) === null) await summary.click()
+  await expect(summary.locator('..')).toHaveAttribute('open', '')
+}
+
 export async function startFromHome(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Start session' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
 }
 
 export async function expectServerBlock(

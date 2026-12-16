@@ -14,7 +14,7 @@ const choices = {
 } as const
 const labels = {
   noise: 'Sound condition',
-  presence: 'Working alongside',
+  presence: 'Quiet space',
   movement: 'Movement before studying',
   timer: 'Timer display',
 }

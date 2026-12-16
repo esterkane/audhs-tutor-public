@@ -24,7 +24,7 @@ for (const width of [390, 1280]) {
       }),
     )
     await page.goto('/areas?area=python')
-    await expect(page.getByText('Browse area · python', { exact: true })).toBeVisible()
+    await expect(page.getByText(/^Browse area/)).toHaveCount(0)
     await page.getByRole('link', { name: 'Home', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
     const browseSummary = page.locator('summary').filter({ hasText: 'Browse area · python' })
@@ -33,10 +33,12 @@ for (const width of [390, 1280]) {
     await page.keyboard.press('Enter')
     await page.getByRole('link', { name: 'Open this area', exact: true }).click()
     await expect(page).toHaveURL(/explore\?area=python$/)
+    await page.getByRole('link', { name: 'Home', exact: true }).click()
+    await page.getByText('Browse area · python', { exact: true }).click()
     await page.getByRole('combobox', { name: 'Area to browse' }).selectOption('audio')
     await expect(page).toHaveURL(/explore\?area=audio$/)
     await expect(page.getByRole('heading', { name: 'audio', exact: true })).toBeVisible()
-    await page.reload()
+    await page.goto('/')
     await expect(page.getByText('Browse area · audio', { exact: true })).toBeVisible()
     await page.getByText('Browse area · audio', { exact: true }).click()
     await expect(

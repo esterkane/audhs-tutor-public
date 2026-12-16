@@ -35,7 +35,9 @@
   --spacing-shell-header: 3rem;
   --spacing-control-standard: 2.5rem;
   --spacing-control-compact: 2rem;
+  --spacing-measure: 42rem;
   --radius-panel: 0.375rem;
+  --radius-dialog: 0.5rem;
   --text-ui: 0.875rem;
   --text-prose: 1rem;
   --text-prose--line-height: 1.625rem;
@@ -43,6 +45,8 @@
   --text-code--line-height: 1.25rem;
   --text-panel-heading: 1rem;
   --text-panel-heading--line-height: 1.5rem;
+  --text-lesson-title: 1.75rem;
+  --text-lesson-title--line-height: 2.25rem;
   --text-page-title: 1.375rem;
   --text-page-title--line-height: 1.875rem;
   --shadow-panel: 0 0.8px 0.8px #34374112, 0 2.3px 2px #3437410a;
@@ -179,8 +183,8 @@ body {
 :root[data-text-size='lg'] {
   font-size: 118%;
 }
-:root[data-density='compact'] main {
-  max-width: 56rem;
+:root[data-density='compact'] [data-surface='workbench'] main {
+  max-width: 58rem;
 }
 :root[data-density='compact'] main .grid {
   gap: 0.5rem;
@@ -191,6 +195,21 @@ body {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+
+/* Two surfaces: calm learning screens and the dense workbench. Routes: app/navigation.ts. */
+[data-surface='learn'] main {
+  font-size: var(--text-prose);
+  line-height: var(--text-prose--line-height);
+}
+[data-surface='learn'] main h1 {
+  font-size: var(--text-lesson-title);
+  line-height: var(--text-lesson-title--line-height);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+[data-surface='workbench'] main {
+  font-size: var(--text-ui);
 }
 
 /* Reading rhythm shared by lessons, notebook instructions and tutor replies. */
@@ -288,7 +307,7 @@ body {
 .shell-tools-dialog { margin: auto; padding: 0; width: min(100%, 32rem); max-height: 85dvh; overflow-y: auto; color: var(--color-fg); background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
 .shell-tools-dialog::backdrop { background: var(--color-scrim); }
 @media (min-width: 48rem) {
-  .shell-workspace { display: grid; grid-template-columns: var(--spacing-nav-width) minmax(0, 1fr); min-height: 80vh; }
+  .shell-workspace { display: grid; grid-template-columns: var(--spacing-nav-width) minmax(0, 1fr); min-height: calc(100dvh - var(--spacing-shell-header) - 1px); }
   .shell-navigation-container { display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem; border-right: 1px solid var(--color-line); }
   .shell-workspace:has(.shell-navigation-container[data-collapsed='true']) { grid-template-columns: var(--spacing-nav-rail) minmax(0, 1fr); }
   .shell-navigation-container[data-collapsed='true'] .shell-primary-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -357,7 +376,7 @@ body {
   --button-inset: calc((var(--spacing-control-target) - var(--spacing-control-compact)) / 2);
 }
 
-/* PDF p6: compact global controls; expanded audio remains in normal flow. */
+/* Compact global controls. The Comfort panel opens below the header and keeps its state when closed. */
 .shell-header {
   display: flex;
   flex-wrap: wrap;
@@ -373,23 +392,35 @@ body {
   min-width: var(--spacing-control-target);
   margin-right: auto;
 }
-.shell-audio > details > summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: var(--spacing-control-target);
-  min-width: var(--spacing-control-target);
-  padding: 0 0.5rem;
+.shell-header { position: relative; }
+.shell-comfort { display: flex; align-items: center; gap: 0.5rem; }
+.shell-comfort-panel {
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  z-index: 30;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  width: min(24rem, calc(100% - 2rem));
+  /* 100% is the header's real height, which grows when large text wraps it. */
+  max-height: calc(100dvh - 100% - 1rem);
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--color-card);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--text-ui);
 }
-.shell-audio > details > summary::-webkit-details-marker { display: none; }
-.shell-audio:has(details[open]), .shell-audio[data-active="true"] {
-  flex-basis: 100%;
-  padding-bottom: 0.5rem;
-}
-.shell-audio:has(details[open]) > details > summary { justify-content: start; }
+.shell-comfort-panel[hidden] { display: none; }
+.shell-comfort-panel > * { width: 100%; min-width: 0; }
+
+/* The page title starts 32px below the header, or right after the tutor entry when a page has one. */
+main { padding-top: 2rem; }
+.shell-tutor-entry { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; min-width: 0; }
+.shell-tutor-entry:not(:empty) { padding-top: 0.5rem; }
+:has(> .shell-tutor-entry:not(:empty)) + main { padding-top: 0.5rem; }
 @media (max-width: 47.999rem) {
   .shell-header .shell-control-label {
     position: absolute;
@@ -403,22 +434,9 @@ body {
   }
 }
 
-@media (max-width: 47.999rem) {
-  .shell-audio:has(details[open]) .shell-control-label {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-  }
-}
-
 /* Focus is transient presentation. Stateful owners stay mounted, including dialogs. */
 .shell-focus > .shell-header,
-.shell-focus .shell-navigation-container,
-.shell-focus .shell-browse-context { display: none; }
+.shell-focus .shell-navigation-container { display: none; }
 .shell-focus .shell-workspace { display: block; }
 
 /* One mounted read-only context owner; content keeps its state across breakpoints. */
@@ -447,6 +465,5 @@ body {
 
 /* Persistent focus keeps an exit and the parking control reachable in the header. */
 .comfort-focus > .shell-header { display: flex; }
-.comfort-focus .shell-browse-context { display: block; }
 
 :where(input, textarea, select, button, a, summary):focus-visible { outline-width: 3px; }

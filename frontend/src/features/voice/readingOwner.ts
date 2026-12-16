@@ -40,3 +40,12 @@ export function claimReading(stop: (replacement: string) => void, label = 'anoth
 export function updateReading(release: () => void, controls: ReadingControls | StopOnlyControls) {
   if (active?.release === release) useReadingControls.setState({ reading: controls })
 }
+
+export const STOP_LABELS = {
+  reading: 'Stop reading',
+  clip: 'Stop clip',
+  voice: 'Stop voice activity',
+  ambient: 'Stop ambient sound',
+  test: 'Stop sound test',
+  visualizer: 'Stop visualizer sound',
+}

@@ -41,7 +41,7 @@ export function Projects() {
   const selected = query.data?.find((project) => project.id === params.get('project'))
   return (
     <div className="grid gap-4">
-      <h1 className="text-page-title font-semibold">Knowledge projects</h1>
+      <h1 className="text-page-title font-semibold">Projects</h1>
       <p>
         Build, test and explain a small working system. Create your own learning material as you go. Existing
         reference material is for checking accuracy; submitting a project does not automatically change
@@ -54,7 +54,7 @@ export function Projects() {
       {modulesOff.length > 0 && (
         <p className="text-sm text-muted">
           Optional modules switched off: {modulesOff.map((module) => module.title).join(', ')}. Anything you wrote
-          there is kept. <Link to="/preferences">Change this in Preferences</Link>
+          there is kept. <Link to="/preferences">Change this in Settings</Link>
         </p>
       )}
       {query.isPending && <p role="status">Loading your projects…</p>}

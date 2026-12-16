@@ -15,13 +15,13 @@ const activities = [
   },
   {
     title: 'Practise listening and vocabulary',
-    description: 'Open listening lessons and manage vocabulary cards. Vocabulary reviews appear in language blocks when enabled in Preferences.',
+    description: 'Open listening lessons and manage vocabulary cards. Vocabulary reviews appear in language blocks when enabled in Settings.',
     action: 'Open language activities', path: '/vocab',
   },
   {
     title: 'Work on a project',
     description: 'Build a small system, record test evidence and explain what you learned.',
-    action: 'Open knowledge projects', path: '/projects',
+    action: 'Open projects', path: '/projects',
   },
 ] as const
 

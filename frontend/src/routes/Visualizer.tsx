@@ -637,7 +637,7 @@ export function Visualizer() {
         </> : <p role="status">This saved audio lesson is unavailable. Choose a learning step in Learn; your draft is unchanged.</p>}
       </section>}
       <div>
-        {!projectLinked && <Link to={returnTo}>{originWorkspace ? `← Return to coding workspace: ${originWorkspace.title}` : '← Coding playground'}</Link>}
+        {!projectLinked && <Link to={returnTo}>{originWorkspace ? `← Return to coding workspace: ${originWorkspace.title}` : '← Playground'}</Link>}
         {!projectLinked && requestedWorkspace && !originWorkspace && <p role="status" className="text-sm text-muted">The linked coding workspace is unavailable. You can choose another in the playground; saved drafts are unchanged.</p>}
         <h1 className="text-page-title font-semibold mt-2">Audio visualizer lab</h1>
         <p className="text-sm text-muted">
@@ -989,7 +989,7 @@ export function Visualizer() {
                 </label>
                 {!sound && (
                   <p className="text-sm text-muted">
-                    Sound is off in <Link to="/preferences">Preferences</Link>. The file can play silently so
+                    Sound is off in <Link to="/preferences">Settings</Link>. The file can play silently so
                     you can explore its picture.
                   </p>
                 )}
@@ -1002,7 +1002,7 @@ export function Visualizer() {
               <p className="text-sm text-muted">
                 Reduced motion is on: the picture stays still even while a file plays. Use Capture current
                 picture for a snapshot during playback (Next sample in the silent demo). Enable motion in{' '}
-                <Link to="/preferences">Preferences</Link> for continuous visuals.
+                <Link to="/preferences">Settings</Link> for continuous visuals.
               </p>
             )}
             {source === 'file' && (
@@ -1317,7 +1317,7 @@ export function Visualizer() {
                     disabled={!sound || starting}
                     onChange={(e) => chooseSound(e.target.checked)}
                   />
-                  Hear test signal at half volume {sound ? '' : '(sound is off in Preferences)'}
+                  Hear test signal at half volume {sound ? '' : '(sound is off in Settings)'}
                 </label>
               )}
               <LiveMeasurement value={reduced ? snapshotMeasurement : measurement} still={reduced} />

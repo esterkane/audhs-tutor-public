@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 350" width="476" height="490" font-family="system-ui, sans-serif" text-anchor="middle">
+  <rect width="340" height="350" rx="10" fill="#fbfaf6"/>
+  <path d="M120 60L92 88M220 60L248 88M92 176L120 204M248 176L220 204M170 256V278" stroke="#4b635b" stroke-width="2"/>
+  <path d="M86 94l3-10 7 7zM254 94l-3-10-7 7zM126 210l-10-3 7-7zM214 210l10-3-7-7zM170 284l-6-9h12z" fill="#4b635b"/>
+  <g stroke="#4b635b" stroke-width="1.5">
+    <rect x="70" y="14" width="200" height="44" rx="8" fill="#fff"/>
+    <rect x="12" y="96" width="152" height="78" rx="8" fill="#e2eee8"/>
+    <rect x="176" y="96" width="152" height="78" rx="8" fill="#f6e5cb"/>
+    <rect x="40" y="212" width="260" height="44" rx="8" fill="#fff"/>
+    <rect x="40" y="286" width="260" height="50" rx="8" fill="#e2eee8" stroke-width="3"/>
+  </g>
+  <g fill="#1c2b26" font-size="15">
+    <text x="170" y="41" font-weight="600">Your question</text>
+    <text x="88" y="122" font-weight="600">Word search</text><text x="88" y="143">Which texts have</text><text x="88" y="161">the same words?</text>
+    <text x="252" y="122" font-weight="600">Meaning search</text><text x="252" y="143">Which texts are</text><text x="252" y="161">about the same?</text>
+    <text x="170" y="239" font-weight="600">Combine both lists</text>
+    <text x="170" y="307" font-weight="600">One list</text><text x="170" y="326">best fit at the top, not checked</text>
+  </g>
+</svg>

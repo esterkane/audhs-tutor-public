@@ -1,41 +1,28 @@
-# First lesson about this app: "Remember it or do it?"
+# First lesson: "How does AI write an answer?"
 
-2026-12-16, owner decision: the learning pack about this app becomes the course, and earlier lessons are retired.
-One skill, `app-remember-or-do`, in `seeds/audhs-tutor/`, in the new first topic "How this app works".
-
-## Where it comes from
-
-Rewritten in new words from lesson A03 of the owner's pack and its longer text on the learning kernel. The pack's
-drafts are outlines for developers; this text puts the main point first and needs no code. The pack itself stays
-outside the repository. The picture was drawn for this lesson.
+2026-12-16. Skill `app-ai-writes` in `seeds/audhs-tutor/`. It replaces "Remember it or do it?", which the owner
+found confusing: it was about learning records, its questions used traffic signs and word tests, and some asked for
+the app's internal names. The owner chose to start with AI. The pack has no material on how a model works, so this
+lesson uses measurements and public research.
 
 ## What was checked
 
-| Statement in the lesson | Checked against |
+| Statement | Checked against |
 |---|---|
-| Choice questions change both records | `orchestrator/grader.py`, `DIMENSION_FOR_KIND`, and a test |
-| Open answers checked by AI change neither | `Grader.apply_result`, and a test with a fake model |
-| An explicit "I don't know" changes both | `grader.py`, the abstention rule, and the same test |
-| Asking the tutor may add a first review question | `ensure_recall_item_for_explained_skill` in `api/sessions.py` |
-| A hint does not change the skill record | a test answers with and without a hint and compares the rows |
-| A lesson opens at an estimate of 60% for the lesson before it | `MASTERY_UNLOCK`; the test fails when the number changes. This course has no such order yet |
-| AI accepted a wrong explanation in a small test | `docs/design/ASSESSMENT-QUALITY-NEXT.md` |
-| Study percentages | Roediger and Karpicke 2006, read for the cyborg-psychology lesson |
+| The three next-word rows | `gemma3:12b`, Ollama 0.40.4, raw prompt, temperature 0, top log probabilities |
+| The invented author, the invented chat, the wrong count | the same model, one try each, temperature 0 |
+| The three cafe names | the same model, temperature 1, seeds 1 to 3 |
+| About 12 billion numbers | the model's parameter size in Ollama, 11.8B |
+| Training by examples and ratings | Ouyang and others 2022, arXiv 2203.02155 |
+| Stated reasons can hide the real influence | Turpin and others 2023, arXiv 2305.04388 |
 
-When one of these behaviours changes, the lesson must change too.
+## Rules for questions in this course
 
-## Retiring earlier lessons
+Each question is about AI or this app, explains its own words, and asks for one thing. No question tests a name that
+only the lesson uses. Four choice questions and one open question per lesson, two later ones.
 
-The order matters: a draft made before the reset is retired with the rest. From `backend/`:
-
-1. Look: `.venv/bin/python ../scripts/reset_learning_focus.py --renew` lists the lessons and drafts by name.
-2. Retire: the same command with `--apply --backup <new private file outside the repository>`.
-3. Add: `.venv/bin/python ../scripts/draft_seed.py --seed audhs-tutor --live`, then activate the draft in the app.
-
-`--renew` moves the existing boundary to now. Older lessons, drafts and review cards leave the screens; no row is
-deleted and answers stay in the history. A lesson retired this way keeps its old date, so
-activating the same seed again does not bring it back; moving the boundary back does.
+The skills of the first two lessons have new slugs, because material from before a clean start stays hidden.
 
 ## Limits
 
-Feedback on open answers comes from a local model. Nobody has studied the lesson yet, so no learning effect is claimed.
+Single tries show that invention happens, not how often. Nobody has studied the lesson yet.

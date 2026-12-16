@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { Card } from '../../components/ui/card'
 import { useAreas, type Area } from './api'
 
 /** Activated is not the same as startable (prerequisites), and saved notes are not yet a lesson. */
@@ -21,22 +20,19 @@ export function FocusTopics() {
   const topics = useAreas().data?.areas?.filter((area) => area.focus) ?? []
   if (!topics.length) return null
   return (
-    <section aria-labelledby="focus-topics" className="grid gap-3">
-      <h2 id="focus-topics" className="text-panel-title font-semibold">
+    <section aria-labelledby="focus-topics" className="grid gap-1">
+      <h2 id="focus-topics" className="text-sm font-semibold">
         Your topics
       </h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="divide-y divide-line">
         {topics.map((topic) => (
-          <li key={topic.id}>
-            <Card className="h-full">
-              <Link className="font-medium underline" to={`/explore?area=${encodeURIComponent(topic.id)}`}>
-                {topic.title}
-              </Link>
-              <p className="text-sm mt-2">{topic.description}</p>
-              <p className="text-sm text-muted mt-2">
-                <TopicStatus topic={topic} />
-              </p>
-            </Card>
+          <li key={topic.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">
+            <Link className="min-w-0 underline" to={`/explore?area=${encodeURIComponent(topic.id)}`}>
+              {topic.title}
+            </Link>
+            <span className="text-muted">
+              <TopicStatus topic={topic} />
+            </span>
           </li>
         ))}
       </ul>

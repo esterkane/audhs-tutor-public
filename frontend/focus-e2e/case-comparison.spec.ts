@@ -59,7 +59,6 @@ for (const lowCapacity of [false, true]) test(`author, accept and practice cases
   const skill = skills.find((s: { title: string }) => s.title === title)
   if (lowCapacity) {
     await page.goto('/')
-    await page.locator('summary').filter({ hasText: 'Session options' }).click()
     await page.getByRole('button', { name: /Low capacity/ }).click()
   }
   await page.goto('/?lesson=' + encodeURIComponent(skill.id))

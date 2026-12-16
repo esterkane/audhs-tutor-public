@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHomeMore } from './helpers'
 
 test('Home switches ready to unprepared and back before starting the selected topic', async ({ page }) => {
   let selected = 'python'
@@ -52,20 +53,21 @@ test('Home switches ready to unprepared and back before starting the selected to
     })
   })
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Start session', exact: true })).toBeEnabled()
-  await page.getByText('Change new-session topic', { exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeEnabled()
+  await openHomeMore(page)
+    await page.getByText('Change new-session topic', { exact: true }).click()
   const area = page.getByRole('combobox', { name: 'Knowledge area' })
   await expect(area.getByRole('option', { name: 'Python · 1 activated lessons' })).toHaveCount(1)
   await area.selectOption('empty')
   const review = page.getByRole('link', { name: 'Review and activate a lesson', exact: true })
   await expect(review).toHaveAttribute('href', '/areas?area=empty')
-  await expect(page.getByText(/Imported sources and drafts are preparation material/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start session', exact: true })).toHaveCount(0)
+  await expect(page.getByText(/Creative has no activated lessons yet/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toHaveCount(0)
   expect(started).toBe('')
   await area.selectOption('python')
-  await expect(page.getByRole('button', { name: 'Start session', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeEnabled()
   await expect(page.getByText('Python variables', { exact: true }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Start session', exact: true }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(page).toHaveURL(/\/session$/)
   expect(started).toBe('python')
 })
@@ -92,6 +94,7 @@ for (const width of [320, 390]) {
       }),
     )
     await page.goto('/')
+    await openHomeMore(page)
     await page.getByText('Change new-session topic', { exact: true }).click()
   const area = page.getByRole('combobox', { name: 'Knowledge area' })
     await expect(area.getByRole('option', { name: /Understanding local inference/ })).toHaveCount(1)
@@ -241,8 +244,8 @@ for (const width of [390, 1280]) {
     expect(activations).toBe(1)
     expect(starts).toBe(0)
     await page.getByRole('link', { name: 'Go to Home', exact: true }).click()
-    await expect(page.getByText('New session topic: Local inference', { exact: true })).toBeVisible()
-    const start = page.getByRole('button', { name: 'Start session', exact: true })
+    await expect(page.getByText(/it is the next lesson in Local inference/)).toBeVisible()
+    const start = page.getByRole('button', { name: 'Start', exact: true })
     await expect(start).toBeEnabled()
     await start.click()
     await expect(page).toHaveURL(/\/session$/)

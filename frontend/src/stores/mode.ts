@@ -21,10 +21,10 @@ export type ModeState = {
 
 export const MODE_LABELS: Record<Mode, { title: string; hint: string }> = {
   novelty: { title: 'Novelty', hint: 'Fresh material, longer blocks.' },
-  steady: { title: 'Steady', hint: 'Balanced: review, then one new idea.' },
+  steady: { title: 'Steady', hint: 'Review, then one new idea.' },
   low_capacity: {
     title: 'Low capacity',
-    hint: 'Shortest useful path: review + recap.',
+    hint: 'Shortest useful path.',
   },
 }
 

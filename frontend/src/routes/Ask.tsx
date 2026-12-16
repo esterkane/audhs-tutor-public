@@ -224,7 +224,7 @@ function AskWorkspace({ learnerId, parent }: { learnerId: string; parent: string
   return (
     <div className="space-y-5 min-w-0">
       <header className="space-y-2">
-        <h1 className="text-page-title font-semibold">Ask the tutor</h1>
+        <h1 className="text-page-title font-semibold">Ask</h1>
         <p>Explore a question from any area. This keeps your learning session unchanged.</p>
         <div className="flex flex-wrap gap-4">
           {parent && <Link to="/ask">New topic or question</Link>}

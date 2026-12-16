@@ -1,3 +1,4 @@
+import { BrowseArea } from '../features/areas/BrowseArea'
 import { NextStartCue } from '../features/session/NextStartCue'
 import { Disclosure } from '../components/ui/disclosure'
 import { boundedRead } from '../lib/boundedRead'
@@ -8,10 +9,12 @@ import { FocusTopics } from '../features/areas/FocusTopics'
 import { HomeTopicPreparation } from '../features/areas/HomeTopicPreparation'
 import { SelectedLesson } from '../features/session/SelectedLesson'
 import { useAreas } from '../features/areas/api'
+import { Compass, MessageCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../components/ui/button'
 import { Card, CardTitle } from '../components/ui/card'
+import { StatusLine } from '../components/ui/status-line'
 import { Choice } from '../components/ui/choice'
 import { AdaptationCards } from '../features/adaptations/AdaptationCards'
 import { PromotedReminders } from '../features/parking/ParkedList'
@@ -234,81 +237,113 @@ function HomeOverview() {
   const emptySelection =
     !selectionPending && !selectionFailed && !nextSkill && (Boolean(areaGoal || goal) || noLessons)
   const scaffold = preview.data?.blocks.find((b) => b.type === 'new_material')?.reason
+  const planMinutes = preview.data?.total_min
+  const planBlocks = preview.data?.blocks?.length
+  const savedSession = resumable ? current.data : null
+  const savedMinutes = (savedSession?.plan ?? []).reduce((sum, block) => {
+    const minutes = Number(block.planned_min)
+    return Number.isFinite(minutes) ? sum + minutes : sum
+  }, 0)
+  const due = savedSession?.due_reviews
+  const dueText =
+    typeof due === 'number' && Number.isInteger(due) && due > 0
+      ? ` ${due >= 100 ? 'At least ' : ''}${due} ${due === 1 ? 'review is' : 'reviews are'} due.`
+      : ''
+
   const newSessionCard = (
-    <Card lift aria-label="New session">
-      <CardTitle>Start with one useful step</CardTitle>
-      {current.isPending ? (
-        <p role="status">Checking your saved session…</p>
-      ) : current.isError ? (
-        <p role="alert">
-          Could not check your saved session. Your work has not been replaced.{' '}
-          <Button onClick={() => void current.refetch()}>Retry session check</Button>
-        </p>
-      ) : (
-        <>
-          <p className="font-medium mt-2">
-            {selectionPending
-              ? 'Checking your lesson selection…'
-              : selectionFailed
-                ? 'Lesson selection unavailable'
-                : (nextSkill?.title ?? (reviewFirst
-                  ? waitingDraft ? 'Your first lesson is ready to review' : 'No lesson yet'
-                  : 'Choose an available lesson'))}
-          </p>
-          <p className="text-sm text-muted">
-            {selectionPending
-              ? 'Start becomes available after your topic is saved and its lessons are checked.'
-              : selectionFailed
-                ? 'Retry the lesson check below. Your selected topic is unchanged.'
-                : nextSkill
-                  ? 'Start with the current settings; you can stop at any time.'
-                  : reviewFirst
-                    ? 'You decide what becomes active.'
-                  : blockedSelection
-                    ? 'Review active lessons and prerequisites on the skill map. Your selected topic will not be replaced.'
-                    : 'Review your learning areas to find or activate a lesson. Your selected topic will not be replaced.'}
-          </p>
-        </>
-      )}
-      <p className="text-sm mt-2">New session topic: {topicLabel}</p>
-      <p className="text-sm text-muted">
-        {MODE_LABELS[mode].title} · energy {energy} ·{' '}
-        {socratic ? 'Socratic questions' : 'Direct explanations'}. Adjust these in Session options.
-      </p>
-      {emptySelection && (
-        <p role="status" className="mt-2">
-          {unlistedGoal && !reviewFirst ? (
-            'Your earlier session topic is no longer in your list. Use all your topics to start any lesson that is ready. Nothing is deleted.'
-          ) : (
-            <>
-              {blockedSelection
-                ? 'No lesson is available to start. Review active lessons and prerequisites.'
-                : reviewFirst
+    <Card lift aria-label="New session" role="group" className="grid gap-4 sm:p-6">
+      <CardTitle className="mb-0">Start with one useful step</CardTitle>
+      <div>
+        <p className="font-semibold">
+          {selectionPending
+            ? 'Checking your lesson selection…'
+            : selectionFailed
+              ? 'Lesson selection unavailable'
+              : (nextSkill?.title ??
+                (reviewFirst
                   ? waitingDraft
-                    ? 'A lesson is waiting for your review. Activate it to start learning.'
-                    : 'No lesson is active yet. Write your first lesson, or ask the tutor a question.'
-                : selectedArea?.active_lessons === 0
-                  ? 'This topic has no activated lessons yet. Imported sources and drafts are preparation material; review a draft and activate its lessons to start a session.'
-                  : 'No lesson is available in this selection. Review its lessons and drafts to choose the next step.'}
-              {!reviewFirst && (areaGoal || goal) && ' Your topic will not be replaced by another one.'}
-            </>
-          )}
+                    ? 'Your first lesson is ready to review'
+                    : 'No lesson yet'
+                  : 'Choose an available lesson'))}
         </p>
+        {nextSkill && (
+          <p className="text-sm text-muted">
+            Recommended because it is the next lesson{' '}
+            {areaGoal || goal ? `in ${topicLabel}` : 'on your skill map'} and{' '}
+            {nextSkill.prerequisites?.length ? 'its prerequisites are met' : 'needs no earlier lesson'}.
+          </p>
+        )}
+        {emptySelection && (
+          <p role="status" className="text-sm text-muted">
+            {unlistedGoal && !reviewFirst ? (
+              'Your earlier session topic is no longer in your list. Use all your topics to start any lesson that is ready. Nothing is deleted.'
+            ) : (
+              <>
+                {blockedSelection
+                  ? `No lesson in ${topicLabel} is available to start. Review active lessons and prerequisites.`
+                  : reviewFirst
+                    ? waitingDraft
+                      ? 'A lesson is waiting for your review. Activate it to start learning.'
+                      : 'No lesson is active yet. Write your first lesson, or ask the tutor a question.'
+                    : selectedArea?.active_lessons === 0
+                      ? `${topicLabel} has no activated lessons yet. Review a draft and activate its lessons to start a session.`
+                      : `No lesson is available in ${topicLabel}. Review its lessons and drafts to choose the next step.`}
+                {!reviewFirst && (areaGoal || goal) && ' Your topic will not be replaced by another one.'}
+              </>
+            )}
+          </p>
+        )}
+      </div>
+      {selectionFailed && (
+        <StatusLine
+          tone="danger"
+          action={
+            <Button
+              size="sm"
+              onClick={() => {
+                void skills.refetch()
+                void prefs.refetch()
+              }}
+            >
+              Retry lesson selection
+            </Button>
+          }
+        >
+          Could not load your lesson selection. Your selected topic is unchanged.
+        </StatusLine>
       )}
-      {(skills.isError || prefs.isError) && (
-        <p role="alert">
-          Could not load your lesson selection.{' '}
-          <Button
-            onClick={() => {
-              void skills.refetch()
-              void prefs.refetch()
+      {!emptySelection && (
+        <fieldset disabled={quickReviewBusy} className="grid min-w-0 gap-4">
+          <legend className="sr-only">Capacity and energy</legend>
+          <Choice<Mode>
+            segmented
+            stackOnNarrow
+            label="Capacity today"
+            options={(Object.keys(MODE_LABELS) as Mode[]).map((m) => ({
+              value: m,
+              label: MODE_LABELS[m].title,
+              hint: MODE_LABELS[m].hint,
+            }))}
+            value={mode}
+            onChange={(value) => {
+              // A late saved default must not replace the learner's choice for this visit.
+              preselected.current = true
+              setMode(value)
             }}
-          >
-            Retry lesson selection
-          </Button>
-        </p>
+          />
+          <div className="max-w-80">
+            <Choice<number>
+              segmented
+              label="Energy now"
+              options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) }))}
+              value={energy}
+              onChange={setEnergy}
+              columns={5}
+            />
+          </div>
+        </fieldset>
       )}
-      <div className="flex gap-2 flex-wrap">
+      <div className="flex flex-wrap items-center gap-4">
         {emptySelection && unlistedGoal && !reviewFirst ? (
           <Button
             variant={resumable ? 'secondary' : 'primary'}
@@ -336,335 +371,318 @@ function HomeOverview() {
               {blockedSelection
                 ? 'Review active lessons'
                 : reviewFirst
-                  ? waitingDraft ? 'Review your lesson' : 'Write a lesson'
+                  ? waitingDraft
+                    ? 'Review your lesson'
+                    : 'Write a lesson'
                   : 'Review and activate a lesson'}
             </Link>
           </Button>
         ) : (
-          <Button
-            variant={resumable ? 'secondary' : 'primary'}
-            size="lg"
-            onClick={() => void begin()}
-            disabled={
-              (Boolean(resumable) && !nextSkill) ||
-              current.isPending ||
-              current.isError ||
-              prefs.isPending ||
-              prefs.isError ||
-              skills.isError ||
-              start.isPending ||
-              quickReviewBusy ||
-              setPref.isPending ||
-              selectionPending ||
-              Boolean((areaGoal || goal) && !nextSkill)
-            }
-          >
-            {start.isPending ? 'Starting…' : resumable ? 'Choose whether to switch' : 'Start session'}
-          </Button>
+          <>
+            <Button
+              variant={resumable ? 'secondary' : 'primary'}
+              size="lg"
+              className="max-sm:w-full"
+              onClick={() => void begin()}
+              disabled={
+                (Boolean(resumable) && !nextSkill) ||
+                current.isPending ||
+                current.isError ||
+                prefs.isPending ||
+                prefs.isError ||
+                skills.isError ||
+                start.isPending ||
+                quickReviewBusy ||
+                setPref.isPending ||
+                selectionPending ||
+                Boolean((areaGoal || goal) && !nextSkill)
+              }
+            >
+              {start.isPending ? 'Starting…' : resumable ? 'Choose whether to switch' : 'Start'}
+            </Button>
+            <p className="min-w-0 flex-1 basis-48 text-sm text-muted">
+              {planMinutes && planBlocks ? `About ${planMinutes} min in ${planBlocks} blocks. ` : ''}
+              You can pause at any point.{socratic ? ' The tutor asks Socratic questions.' : ''}
+            </p>
+          </>
         )}
       </div>
       {start.isError && (
-        <p role="alert" className="text-warn">
-          Could not start: {(start.error as Error).message}
-        </p>
+        <StatusLine tone="danger">Could not start: {(start.error as Error).message}</StatusLine>
       )}
-      <p className="mt-3">
-        <Link to="/explore">Choose another topic</Link> · <Link to="/projects">Open knowledge projects</Link>
-      </p>
     </Card>
   )
+
+  const askAndProjects = (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button asChild variant="ghost">
+        <Link to="/ask">
+          <MessageCircle size={16} strokeWidth={1.75} aria-hidden="true" />
+          Ask a question
+        </Link>
+      </Button>
+      <Button asChild variant="ghost">
+        <Link to="/projects">
+          <Compass size={16} strokeWidth={1.75} aria-hidden="true" />
+          Open a project
+        </Link>
+      </Button>
+    </div>
+  )
+
+  function openNewSession() {
+    const more = document.getElementById('home-more') as HTMLDetailsElement | null
+    if (!more) return
+    more.open = true
+    const target = more.querySelector<HTMLElement>('[aria-pressed="true"]') ?? more.querySelector('summary')
+    target?.focus()
+  }
+
   return (
-    <div className="grid grid-cols-1 min-w-0 gap-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-page-title font-semibold">Home</h1>
-        <div className="grid gap-2">
-          <Button asChild variant="secondary" aria-describedby="home-ask-description">
-            <Link to="/ask">Ask a question</Link>
-          </Button>
-          <Link className="text-sm underline" to="/curriculum">
-            Create knowledge material
-          </Link>
-          <p id="home-ask-description" className="text-sm text-muted">
-            Explore any area. Keeps your saved session in place.
-          </p>
-        </div>
-      </header>
-      {prefs.data?.values?.['planner.maintenance'] === true && <Card role="status">
-        <p>Maintenance planning is on: new sessions use brief recall and recap. Saved sessions keep their existing plan.</p>
-        <Link className="underline" to="/preferences">Change maintenance planning in Settings</Link>
-      </Card>}
-      {resumable && (
-        <Card lift aria-label="Saved session">
-          <CardTitle>Continue where you left off</CardTitle>
-          <>
-            <p id="saved-session-topic" className="font-medium mt-2">
-              <span className="text-muted">Last time: </span>
-              <span>
-                {current.data?.active_skill && current.data.active_skill.id === current.data.state?.skill_id
-                  ? current.data?.active_skill?.title
-                  : 'Your saved session'}
-              </span>
-            </p>
-            {current.data && <ResumeContext session={current.data} />}
-            <p id="saved-session-next">
-              {current.data?.state?.plan_complete
-                ? 'Next: review your session recap.'
-                : current.data?.state?.block_status !== 'running'
-                  ? 'Next: choose the next block in your saved plan.'
-                  : current.data?.state?.phase === 'review'
-                    ? 'Next: continue your saved review.'
-                    : current.data?.state?.phase === 'recap'
-                      ? 'Next: review your session recap.'
-                      : 'Next: return to your current learning step.'}
-            </p>
-            {typeof current.data?.due_reviews === 'number' &&
-              Number.isInteger(current.data.due_reviews) &&
-              current.data.due_reviews >= 0 && (
-                <p className="text-sm mt-2">
-                  {current.data.due_reviews >= 100 ? 'At least ' : ''}
-                  {current.data.due_reviews} {current.data.due_reviews === 1 ? 'review is' : 'reviews are'}{' '}
-                  due for this saved session.
-                </p>
-              )}
-            <p className="text-sm text-muted">Continue keeps this topic and your saved place.</p>
-          </>
-          <Button
-            variant="primary"
-            size="lg"
-            aria-describedby="saved-session-topic saved-session-next"
-            onClick={() => {
-              if (current.data) {
-                prepareResumedTutor(current.data.id)
-                setSession(
-                  current.data.id,
-                  current.data.state?.skill_id ?? current.data.next_skill?.id ?? null,
-                )
-              }
-              nav(routeForPhase(current.data?.state))
-            }}
-          >
-            Continue
-          </Button>
-        </Card>
-      )}
-      {!resumable && newSessionCard}
-      <FocusTopics />
-      <section aria-label="Other ways to learn" className="grid gap-3 sm:grid-cols-3">
-        <Card>
-          <Button
-            onClick={() => void quickReview()}
-            disabled={
-              quickReviewBusy ||
-              start.isPending ||
-              current.isPending ||
-              prefs.isPending ||
-              prefs.isError ||
-              setPref.isPending ||
-              skills.isFetching ||
-              skills.isError
-            }
-          >
-            {quickReviewBusy ? 'Opening review…' : 'Quick review'}
-          </Button>
-          <p className="text-sm text-muted mt-2">
-            Review a short set of due cards. Keeps your saved lesson in place; if needed, starts a session
-            with your current settings.
-          </p>
-        </Card>
-        <Card>
-          <Button asChild>
-            <Link to="/map">Learn something else</Link>
-          </Button>
-          <p className="text-sm text-muted mt-2">
-            Choose a different concept. Review the choice before switching your saved session.
-          </p>
-        </Card>
-        <Card>
-          <Button asChild>
-            <Link to="/explore">Explore</Link>
-          </Button>
-          <p className="text-sm text-muted mt-2">
-            Browse knowledge areas and available lessons without starting a session.
-          </p>
-        </Card>
-      </section>
-      {quickReviewError && (
-        <p role="alert">
-          Could not open quick review: {quickReviewError} Your saved session has not been ended. Try Quick
-          review again.
-        </p>
-      )}
-      {resumable ? (
-        <Disclosure label="Start a different session">
-          <p className="text-sm text-muted my-2">
-            Review the selected lesson before deciding whether to end your current session. Opening this does
-            not change your saved work.
-          </p>
-          {newSessionCard}
-        </Disclosure>
-      ) : null}
-      {prefs.data?.values?.['planner.maintenance'] !== true && <ReadyLaterQuestions />}
-      <RecentContexts />
-      <AdaptationCards collapsed />
-      <NextStartCue />
-      <PromotedReminders />
-      <Disclosure label="Saved material · clear / ask me later">
-        <p className="text-sm text-muted">
-          Your labels are reminders, separate from assessed mastery and scheduled reviews.
-        </p>
-        {Object.entries(
-          (prefs.data?.values?.['learning.material_marks'] ?? {}) as Record<string, string>,
-        ).map(([id, status]) => (
-          <p key={id} className="mt-2">
-            {status === 'later' ? 'Ask me later' : 'Clear'}:{' '}
-            {skills.data?.skills.find((s) => s.id === id)?.title ?? id}{' '}
-            <Button size="sm" disabled={start.isPending || quickReviewBusy} onClick={() => void begin(id)}>
-              Revisit this lesson
+    <div className="grid grid-cols-1 min-w-0 gap-6">
+      <h1 className="text-page-title font-semibold">Home</h1>
+      {current.isError ? (
+        <StatusLine
+          tone="danger"
+          action={
+            <Button size="sm" onClick={() => void current.refetch()}>
+              Retry session check
             </Button>
+          }
+        >
+          Could not check your saved session. Your work has not been replaced.
+        </StatusLine>
+      ) : current.isPending ? (
+        <StatusLine>Checking your saved session…</StatusLine>
+      ) : savedSession ? (
+        <Card lift aria-label="Saved session" role="group" className="grid gap-3 sm:p-6">
+          <CardTitle className="mb-0">Continue where you left off</CardTitle>
+          <div>
+            <p id="saved-session-topic" className="font-semibold">
+              {savedSession.active_skill && savedSession.active_skill.id === savedSession.state?.skill_id
+                ? savedSession.active_skill.title
+                : 'Your saved session'}
+            </p>
+            <ResumeContext session={savedSession} />
+          </div>
+          <p id="saved-session-next">
+            Continue returns to {returnPlace(savedSession)} and keeps your saved place.{dueText}
           </p>
-        ))}
-      </Disclosure>
-      <Disclosure label="Change new-session topic">
-        <p className="text-sm text-muted mt-2">
-          Changing this selection affects the next session you start. Resuming keeps your saved topic and
-          place.
-        </p>
-        <label className="block min-w-0 text-sm font-medium mt-2">
-          Knowledge area
-          <select
-            className="block w-full min-w-0 max-w-full border border-line rounded-md px-2 py-1 mt-1"
-            value={areaGoal}
-            disabled={
-              quickReviewBusy || setPref.isPending || skills.isFetching || areas.isPending || prefs.isPending
-            }
-            onChange={(e) => setPref.mutate({ key: 'goal.area', value: e.target.value })}
-          >
-            <option value="">Whole map or course goal below</option>
-            {areaGoal && !selectedArea && (
-              <option value={areaGoal}>Your selected area (details unavailable)</option>
-            )}
-            {(areas.data?.areas ?? []).map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.title}
-                {a.active_lessons > 0
-                  ? ` · ${a.active_lessons} activated lessons`
-                  : a.active_lessons === 0
-                    ? ' · needs preparation (no activated lessons)'
-                    : ' · lesson count unavailable'}
-              </option>
-            ))}
-          </select>
-        </label>
-        {areas.isError && (
-          <p role="alert">
-            Could not load topic names. Your saved selection is unchanged.{' '}
-            <Button onClick={() => void areas.refetch()}>Retry topics</Button>
+          <div>
+            <Button
+              variant="primary"
+              size="lg"
+              className="max-sm:w-full"
+              aria-describedby="saved-session-topic saved-session-next"
+              onClick={() => {
+                prepareResumedTutor(savedSession.id)
+                setSession(savedSession.id, savedSession.state?.skill_id ?? savedSession.next_skill?.id ?? null)
+                nav(routeForPhase(savedSession.state))
+              }}
+            >
+              Continue
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        newSessionCard
+      )}
+      {savedSession && (
+        <div className="flex flex-wrap items-center gap-1 text-sm text-muted">
+          <p>
+            Today: {MODE_LABELS[savedSession.mode as Mode]?.title ?? MODE_LABELS[mode].title} · energy{' '}
+            {savedSession.energy ?? energy}
+            {savedMinutes > 0 ? ` · about ${savedMinutes} min` : ''}
           </p>
-        )}
-        <p className="text-sm text-muted my-2">
-          An area goal takes precedence over the course goal below and uses activated lessons across sources.
-          If it has no active lessons yet, review and activate a draft before starting.{' '}
-          <Link to="/areas">Review learning areas</Link>
-        </p>
-        {!areaGoal && (
-          <div className="flex flex-wrap gap-2 items-end">
-            <label className="min-w-0 max-w-full text-sm font-medium">
-              Goal
-              <select
-                className="block w-full min-w-0 max-w-full border border-line rounded-md px-2 py-1 mt-1"
-                value={goal}
+          <Button variant="ghost" size="sm" aria-label="Change for a new session" onClick={openNewSession}>
+            Change
+          </Button>
+        </div>
+      )}
+      <Disclosure id="home-more" label={savedSession ? 'Start something else' : 'Choose another topic'}>
+        <div className="grid min-w-0 grid-cols-1 gap-4 pt-1">
+          {savedSession && (
+            <>
+              <p className="text-sm text-muted">
+                Opening this changes nothing. You decide about your current session in the next step.
+              </p>
+              {newSessionCard}
+            </>
+          )}
+          <section aria-label="Other ways to learn" className="grid gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                aria-describedby="review-only-note"
+                onClick={() => void quickReview()}
                 disabled={
                   quickReviewBusy ||
-                  Boolean(areaGoal) ||
+                  start.isPending ||
+                  current.isPending ||
+                  prefs.isPending ||
+                  prefs.isError ||
                   setPref.isPending ||
                   skills.isFetching ||
-                  prefs.isPending
+                  skills.isError
                 }
-                onChange={(e) => setPref.mutate({ key: 'goal.course', value: e.target.value })}
               >
-                <option value="">Whole skill map</option>
-                {publishedCourses.map((c) => (
-                  <option key={c.course} value={c.course}>
-                    {c.course} ({c.published_skills} skills)
+                {quickReviewBusy ? 'Opening review…' : 'Review only'}
+              </Button>
+              <Button asChild>
+                <Link to="/map">Whole skill map</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/explore">Learning areas</Link>
+              </Button>
+            </div>
+            <p id="review-only-note" className="text-sm text-muted">
+              Review only shows due cards and keeps your saved lesson in place.
+            </p>
+            {quickReviewError && (
+              <StatusLine tone="danger">
+                Could not open the review: {quickReviewError} Your saved session has not been ended. Try Review
+                only again.
+              </StatusLine>
+            )}
+          </section>
+          {savedSession && askAndProjects}
+          <FocusTopics />
+          {prefs.data?.values?.['planner.maintenance'] === true ? (
+            <p role="status" className="text-sm">
+              Maintenance planning is on: new sessions use brief recall and recap. Saved sessions keep their
+              existing plan.{' '}
+              <Link className="underline" to="/preferences">
+                Change maintenance planning in Settings
+              </Link>
+            </p>
+          ) : (
+            <ReadyLaterQuestions />
+          )}
+          <AdaptationCards collapsed />
+          <NextStartCue />
+          <PromotedReminders />
+          <Disclosure label="Saved material · clear / ask me later">
+            <p className="text-sm text-muted">
+              Your labels are reminders, separate from assessed mastery and scheduled reviews.
+            </p>
+            {Object.entries(
+              (prefs.data?.values?.['learning.material_marks'] ?? {}) as Record<string, string>,
+            ).map(([id, status]) => (
+              <p key={id} className="mt-2">
+                {status === 'later' ? 'Ask me later' : 'Clear'}:{' '}
+                {skills.data?.skills.find((s) => s.id === id)?.title ?? id}{' '}
+                <Button size="sm" disabled={start.isPending || quickReviewBusy} onClick={() => void begin(id)}>
+                  Revisit this lesson
+                </Button>
+              </p>
+            ))}
+          </Disclosure>
+          <Disclosure label="Change new-session topic">
+            <p className="text-sm text-muted mt-2">
+              Changing this selection affects the next session you start. Resuming keeps your saved topic and
+              place.
+            </p>
+            <label className="block min-w-0 text-sm font-medium mt-2">
+              Knowledge area
+              <select
+                className="block w-full min-w-0 max-w-full border border-line rounded-md px-2 py-1 mt-1"
+                value={areaGoal}
+                disabled={
+                  quickReviewBusy || setPref.isPending || skills.isFetching || areas.isPending || prefs.isPending
+                }
+                onChange={(e) => setPref.mutate({ key: 'goal.area', value: e.target.value })}
+              >
+                <option value="">Whole map or course goal below</option>
+                {areaGoal && !selectedArea && (
+                  <option value={areaGoal}>Your selected area (details unavailable)</option>
+                )}
+                {(areas.data?.areas ?? []).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.title}
+                    {a.active_lessons > 0
+                      ? ` · ${a.active_lessons} activated lessons`
+                      : a.active_lessons === 0
+                        ? ' · needs preparation (no activated lessons)'
+                        : ' · lesson count unavailable'}
                   </option>
                 ))}
               </select>
             </label>
-            <span className="text-sm text-muted">
-              {publishedCourses.length === 0
-                ? 'No published course lessons yet — publish a draft under Lessons to learn toward a course.'
-                : goal
-                  ? `Next skills come from "${goal}" first (its unlocked, unmastered skills in prerequisite order).`
-                  : 'The next skill is the first unlocked, unmastered node on the whole map.'}
-            </span>
-          </div>
-        )}
-        {setPref.isError && (
-          <p role="alert" className="text-sm text-warn mt-2">
-            The goal was not saved: {(setPref.error as Error).message}
-          </p>
-        )}
-        {nextSkill && (
-          <p className="text-sm mt-2">
-            Next up: <span className="font-medium">{nextSkill.title}</span>
-            {' — prerequisites met'}
-            {scaffold ? ` · ${scaffold}` : ''}
-          </p>
-        )}
-      </Disclosure>
-      <Disclosure label="Session options">
-        <fieldset disabled={quickReviewBusy}>
-          <p className="text-sm text-muted my-2">
-            Optional: adjust pace, energy and teaching style for a new session.
-          </p>
-          <Choice<Mode>
-            stackOnNarrow
-            label="State mode"
-            options={(Object.keys(MODE_LABELS) as Mode[]).map((m) => ({
-              value: m,
-              label: MODE_LABELS[m].title,
-              hint: MODE_LABELS[m].hint,
-            }))}
-            value={mode}
-            onChange={(value) => {
-              // A late saved default must not replace the learner's choice for this visit.
-              preselected.current = true
-              setMode(value)
-            }}
-          />
-          {typeof defaultMode === 'string' && defaultMode === mode && !sessionId && (
-            <p className="text-sm text-muted mt-1">
-              Preselected from your default (Preferences). Change it freely.
+            {areas.isError && (
+              <p role="alert">
+                Could not load topic names. Your saved selection is unchanged.{' '}
+                <Button onClick={() => void areas.refetch()}>Retry topics</Button>
+              </p>
+            )}
+            <p className="text-sm text-muted my-2">
+              An area goal takes precedence over the course goal below and uses activated lessons across sources.
+              If it has no active lessons yet, review and activate a draft before starting.{' '}
+              <Link to="/areas">Review learning areas</Link>
             </p>
-          )}
-          <div className="mt-4">
-            <Choice<number>
-              stackOnNarrow
-              label="Energy (1 = running on empty, 5 = plenty)"
-              options={[1, 2, 3, 4, 5].map((n) => ({
-                value: n,
-                label: String(n),
-              }))}
-              value={energy}
-              onChange={setEnergy}
-              columns={5}
-            />
-          </div>
-          <p className="text-sm text-muted mt-3" role="status">
-            {preview.data
-              ? `Planned: ${preview.data.blocks
-                  .map(
-                    (b) =>
-                      `${b.type.replace('_', ' ')} ${b.planned_min} min${b.optional ? ' (optional)' : ''}`,
-                  )
-                  .join(' → ')} · about ${preview.data.total_min} min in total.`
-              : 'Planning…'}
-          </p>
+            {!areaGoal && (
+              <div className="flex flex-wrap gap-2 items-end">
+                <label className="min-w-0 max-w-full text-sm font-medium">
+                  Goal
+                  <select
+                    className="block w-full min-w-0 max-w-full border border-line rounded-md px-2 py-1 mt-1"
+                    value={goal}
+                    disabled={
+                      quickReviewBusy ||
+                      Boolean(areaGoal) ||
+                      setPref.isPending ||
+                      skills.isFetching ||
+                      prefs.isPending
+                    }
+                    onChange={(e) => setPref.mutate({ key: 'goal.course', value: e.target.value })}
+                  >
+                    <option value="">Whole skill map</option>
+                    {publishedCourses.map((c) => (
+                      <option key={c.course} value={c.course}>
+                        {c.course} ({c.published_skills} skills)
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <span className="text-sm text-muted">
+                  {publishedCourses.length === 0
+                    ? 'No published course lessons yet — publish a draft under Lessons to learn toward a course.'
+                    : goal
+                      ? `Next skills come from "${goal}" first (its unlocked, unmastered skills in prerequisite order).`
+                      : 'The next skill is the first unlocked, unmastered node on the whole map.'}
+                </span>
+              </div>
+            )}
+            {setPref.isError && (
+              <p role="alert" className="text-sm text-warn mt-2">
+                The goal was not saved: {(setPref.error as Error).message}
+              </p>
+            )}
+            {nextSkill && (
+              <p className="text-sm mt-2">
+                Next up: <span className="font-medium">{nextSkill.title}</span>
+                {' — prerequisites met'}
+                {scaffold ? ` · ${scaffold}` : ''}
+              </p>
+            )}
+          </Disclosure>
           <Disclosure
-            className="mt-3"
             label={`More options · questioning style: ${socratic ? 'Socratic (chosen for this session)' : 'Explicit (default)'}`}
           >
             <div className="mt-2">
+              <p className="text-sm text-muted mb-3" role="status">
+                {preview.data
+                  ? `Planned: ${preview.data.blocks
+                      .map(
+                        (b) =>
+                          `${b.type.replace('_', ' ')} ${b.planned_min} min${b.optional ? ' (optional)' : ''}`,
+                      )
+                      .join(' → ')} · about ${preview.data.total_min} min in total.`
+                  : 'Planning…'}
+              </p>
+              {typeof defaultMode === 'string' && defaultMode === mode && !sessionId && (
+                <p className="text-sm text-muted mb-3">
+                  Capacity is preselected from your default (Settings). Change it freely.
+                </p>
+              )}
               <Choice<'explicit' | 'socratic'>
                 stackOnNarrow
                 label="Questioning style for this session"
@@ -695,8 +713,35 @@ function HomeOverview() {
               )}
             </div>
           </Disclosure>
-        </fieldset>
+          <BrowseArea />
+          <RecentContexts />
+          <p className="text-sm">
+            <Link className="underline" to="/curriculum">
+              Create knowledge material
+            </Link>
+          </p>
+        </div>
       </Disclosure>
+      {!savedSession && askAndProjects}
     </div>
   )
+}
+
+/** What Continue opens, in words that match the page it leads to. */
+function returnPlace(session: SessionOut) {
+  const state = session.state
+  if (state?.plan_complete) return 'your session recap'
+  if (state?.block_status !== 'running') return 'your saved plan, where you choose the next block,'
+  switch (state.phase) {
+    case 'teach':
+      return 'the explanation'
+    case 'assess':
+      return 'your question'
+    case 'review':
+      return 'your review'
+    case 'recap':
+      return 'your session recap'
+    default:
+      return 'your current learning step'
+  }
 }

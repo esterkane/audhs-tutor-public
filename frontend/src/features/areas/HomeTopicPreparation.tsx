@@ -43,7 +43,7 @@ export function HomeTopicPreparation({ areaId, secondary }: { areaId: string; se
             })}
           </ul>
           <p className="text-sm mb-2">
-            Review the lessons and sources, choose Activate lessons, then Go to Home and Start session.
+            Review the lessons and sources, choose Activate lessons, then Go to Home and Start.
             Nothing is activated by opening the draft.
           </p>
         </>

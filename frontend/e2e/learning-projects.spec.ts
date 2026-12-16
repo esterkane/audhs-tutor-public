@@ -4,7 +4,7 @@ import { API_URL } from '../playwright.config'
 
 test('project notes, evidence and submission survive reload without certifying mastery', async ({ page, request }) => {
   await page.goto('/projects')
-  await expect(page.getByRole('heading', { name: 'Knowledge projects', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Open project:/ })).toHaveCount(6)
   await page.getByRole('button', { name: 'Open project: Supabase', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Open the imported Supabase/PostgreSQL lab' })).toBeVisible()
@@ -32,8 +32,8 @@ test('project notes, evidence and submission survive reload without certifying m
 
 test('unconfigured Supabase project explains readiness without contacting a model', async ({ page }) => {
   await page.goto('/projects/supabase')
-  await expect(page.getByRole('heading', { name: 'Supabase and PostgreSQL project', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Supabase and PostgreSQL', exact: true })).toBeVisible()
   await expect(page.getByRole('status')).toContainText(/not (configured|installed)/)
   await expect(page.getByRole('button', { name: 'Check project readiness' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Back to knowledge projects' })).toHaveAttribute('href', '/projects')
+  await expect(page.getByRole('link', { name: 'Back to projects' })).toHaveAttribute('href', '/projects')
 })

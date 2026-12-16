@@ -155,7 +155,7 @@ for (const { width, theme } of [{ width: 640, theme: 'light' }, { width: 1280, t
       chunk_id: 'zoom-source', citation: 'A source with a long descriptive title for comparing evidence',
       text: 'Inspect the evidence before drawing a conclusion.', source_type: 'text', flagged: [], quarantined: false,
     }] } }))
-    const searchEntry = page.locator('header').getByRole('button', { name: 'Search or go to', exact: true })
+    const searchEntry = page.locator('header').getByRole('button', { name: 'Search and go to', exact: true })
     await searchEntry.focus()
     await page.keyboard.press('Enter')
     await page.getByRole('button', { name: 'Open material search', exact: true }).focus()

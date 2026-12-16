@@ -46,7 +46,7 @@ for (const width of [390, 1280]) test(`Ask preserves sessions, supports keyboard
   await expect(askEntry).toBeFocused()
   await page.screenshot({ path: info.outputPath(`home-ask-${width}.png`), fullPage: true })
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Ask the tutor', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ask', exact: true })).toBeVisible()
   await page.getByLabel('Your question', { exact: true }).fill('quant')
   await expect(page.getByText(/Local question match.*Saved/)).toBeVisible()
   await expect(page.getByText(/You marked it helpful/)).toBeVisible()

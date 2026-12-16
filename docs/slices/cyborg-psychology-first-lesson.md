@@ -43,3 +43,15 @@ A table in which every number is a percentage is also drawn as bars on one scale
 - Feedback on open answers comes from a local model and stays provisional.
 - The reader learns about studies of learning with AI; the lesson does not measure the reader's own use of AI.
 - Nobody has studied the lesson yet, so no learning effect is claimed.
+
+## Reworded after the first reader found it confusing, 2026-12-16
+
+- The main point and the bicycle come first, then what to do, then the studies, then three questions for checking a
+  claim. Before, the lesson opened with how to judge studies. Each study now says what happened and what it means.
+- The comparisons moved to the parts they explain. No study number changed. The recall study is now a table, so it is
+  drawn as bars too.
+- Questions, answers and rubrics are unchanged. A test publishes the new text over an older version and checks that
+  an answer already given still counts.
+- The session header no longer says which planned activities were skipped; the plan strip still shows it.
+- Checks: 23 related backend tests, 762 component tests in `src/features`, and one walk through all nine parts in the
+  sandbox at 320 and 1280 px without sideways scrolling. The reworded text was not sent to a second checker.

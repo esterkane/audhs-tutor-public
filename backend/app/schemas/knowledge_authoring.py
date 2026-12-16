@@ -380,6 +380,7 @@ class KnowledgeMaterialInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     focus_topic: (
         Literal[
+            "audhs-tutor",
             "ai",
             "knowledge-engineering",
             "cyborg-psychology",

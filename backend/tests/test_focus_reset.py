@@ -1,10 +1,11 @@
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.db.models import (
     CurriculumDraft,
     KnowledgeArea,
+    LearnerPreference,
     LearnerProfile,
     ReviewItem,
     Session,
@@ -50,7 +51,7 @@ async def test_reset_is_idempotent_and_retains_history_and_other_owners(db, lear
     await preferences.set_pref(db, learner_id, "modules.qdrant", True)
     again = (await areas.catalogue(db, learner_id))["areas"]
     assert [a["title"] for a in again] == [*shown, "Qdrant"] and again[-1]["focus"] is False
-    assert await db.scalar(select(func.count()).select_from(KnowledgeArea)) == 12
+    assert await db.scalar(select(func.count()).select_from(KnowledgeArea)) == 13
 
 
 async def _listed(db, learner_id: str) -> dict[str, dict]:
@@ -158,3 +159,55 @@ async def test_adding_focus_areas_leaves_the_commit_to_the_caller(db, learner):
     await db.rollback()  # a commit inside would release the lock that keeps a save idempotent
     slugs = set(await db.scalars(select(KnowledgeArea.slug)))
     assert not slugs & set(focus_topics.FOCUS_SLUGS)
+
+
+async def test_renewing_the_boundary_retires_newer_lessons_and_deletes_nothing(db, learner):
+    learner_id = learner.id
+    await focus_reset.apply(db, learner_id)
+    draft = await draft_seed(db, learner_id, KE_SEED)
+    await curriculum.publish_draft(db, learner_id, draft.id, expected_version=draft.version)
+    idle = await focus_reset.plan(db, learner_id)  # applying without `renew` would change nothing
+    assert idle["lessons_to_retire"] == idle["drafts_to_retire"] == []
+    planned = await focus_reset.plan(db, learner_id, renew=True)
+    assert len(planned["lessons_to_retire"]) == len(planned["drafts_to_retire"]) == 1
+    node = (await skill_graph.all_nodes(db, learner_id=learner_id))[0]
+    item = ReviewItem(learner_id=learner_id, skill_id=node.id, item_type="recall", prompt_json={})
+    db.add(item)
+    await db.commit()
+    node_id = node.id
+
+    first = await focus_reset.apply(db, learner_id)  # without renewing, nothing moves
+    assert await skill_graph.all_nodes(db, learner_id=learner_id)
+    assert await focus_reset.apply(db, learner_id, renew=True) > first
+    await db.refresh(item)
+    assert not item.active
+    assert not await skill_graph.all_nodes(db, learner_id=learner_id)
+    assert not await curriculum.list_drafts(db, learner_id)
+    assert await db.get(SkillNode, node_id) is not None
+    assert await db.get(CurriculumDraft, draft.id) is not None
+
+    new = await draft_seed(db, learner_id, KE_SEED.parent / "audhs-tutor")
+    await curriculum.publish_draft(db, learner_id, new.id, expected_version=new.version)
+    shown = await skill_graph.all_nodes(db, learner_id=learner_id)
+    assert {n.slug for n in shown} == {"app-remember-or-do", "app-question-path"}
+
+
+async def test_a_delayed_renewal_never_moves_the_boundary_back(db, learner, monkeypatch):
+    """Two runs read the same old boundary and the one with the later time has saved first."""
+    learner_id = learner.id
+    old = await focus_reset.apply(db, learner_id)
+    later = "2099-01-01T00:00:00.000+00:00"
+    await db.execute(
+        update(LearnerPreference)
+        .where(LearnerPreference.key == focus_reset.REFERENCE_BEFORE)
+        .values(value_json=later)
+    )
+    await db.commit()
+    real, reads = focus_reset.reference_before, iter([old])
+
+    async def stale_once(session, owner):
+        return next(reads, None) or await real(session, owner)
+
+    monkeypatch.setattr(focus_reset, "reference_before", stale_once)
+    assert await focus_reset.apply(db, learner_id, renew=True) == later
+    assert await real(db, learner_id) == later

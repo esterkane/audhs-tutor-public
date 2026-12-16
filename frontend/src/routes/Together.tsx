@@ -8,10 +8,12 @@ import { Link } from 'react-router-dom'
 import { Button } from '../components/ui/button'
 import { Card, CardTitle } from '../components/ui/card'
 import { useSensory } from '../features/sensory/useSensory'
+import { AMBIENT_LABELS, ambientBuffer, ambientSound } from '../features/sensory/ambientSound'
 import { routeForPhase, useCurrentSession } from '../features/session/api'
 import { useMode } from '../stores/mode'
 
 type AmbientAudio = {
+  preference: string
   ctx: AudioContext
   node?: AudioBufferSourceNode
   releaseOutput?: () => void
@@ -19,6 +21,8 @@ type AmbientAudio = {
 }
 
 const QuietDesign = lazy(() => import('../features/sensory/BreakDesign'))
+
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 function nowMs() {
   return Date.now()
@@ -39,6 +43,8 @@ export function Together({ embedded = false, active = true }: { embedded?: boole
   const [playing, setPlaying] = useState(false)
   const [notice, setNotice] = useState('')
   const audio = useRef<AmbientAudio | null>(null)
+  const sound = ambientSound(ambient)
+  const label = AMBIENT_LABELS[sound ?? 'brown_noise']
 
   useEffect(() => {
     const id = setInterval(() => setMinutes(Math.floor((nowMs() - startedAt) / 60_000)), 15_000)
@@ -47,11 +53,12 @@ export function Together({ embedded = false, active = true }: { embedded?: boole
 
   useEffect(() => () => stopSound(), [])
   useEffect(() => {
-    if ((!active || ambient === 'off') && audio.current) stopSound() // preference switched off while playing
+    // preference switched off, or to another sound, while playing
+    if (audio.current && (!active || audio.current.preference !== ambient)) stopSound()
   }, [ambient, active])
 
   function startSound() {
-    if (!active || audio.current) return
+    if (!active || !sound || audio.current) return
     if (typeof AudioContext === 'undefined') {
       setNotice('Ambient sound is unavailable in this browser.')
       return
@@ -60,29 +67,21 @@ export function Together({ embedded = false, active = true }: { embedded?: boole
     let instance: AmbientAudio | null = null
     try {
       const ctx = new AudioContext()
-      instance = { ctx, releaseOwner: () => {} }
+      instance = { preference: ambient, ctx, releaseOwner: () => {} }
       audio.current = instance
       const current = instance
       current.releaseOwner = claimReading((replacement) => {
         stopSound(current)
-        setNotice(`Brown noise stopped for ${replacement}. Choose Play brown noise to start again.`)
-      }, 'brown noise')
+        setNotice(`${capital(label)} stopped for ${replacement}. Choose Play ${label} to start again.`)
+      }, label)
       updateReading(current.releaseOwner, {
         kind: 'ambient',
-        status: 'Starting brown noise',
+        status: `Starting ${label}`,
         stop: () => stopSound(current),
       })
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
-      const data = buffer.getChannelData(0)
-      let last = 0
-      for (let i = 0; i < data.length; i++) {
-        const white = Math.random() * 2 - 1
-        last = (last + 0.02 * white) / 1.02 // brown noise: integrated white noise
-        data[i] = last * 3.5
-      }
       const node = ctx.createBufferSource()
       current.node = node
-      node.buffer = buffer
+      node.buffer = ambientBuffer(ctx, sound)
       node.loop = true
       const gain = ctx.createGain()
       current.releaseOutput = bindOutput(gain, 0.3)
@@ -95,18 +94,18 @@ export function Together({ embedded = false, active = true }: { embedded?: boole
           if (audio.current !== current) return
           updateReading(current.releaseOwner, {
             kind: 'ambient',
-            status: 'Playing brown noise',
+            status: `Playing ${label}`,
             stop: () => stopSound(current),
           })
         })
         .catch(() => {
           if (audio.current !== current) return
           stopSound(current)
-          setNotice('Brown noise could not start. Choose Play brown noise to try again.')
+          setNotice(`${capital(label)} could not start. Choose Play ${label} to try again.`)
         })
     } catch {
       if (instance) stopSound(instance)
-      setNotice('Brown noise could not start. Choose Play brown noise to try again.')
+      setNotice(`${capital(label)} could not start. Choose Play ${label} to try again.`)
     }
   }
   function stopSound(expected = audio.current) {
@@ -149,9 +148,9 @@ export function Together({ embedded = false, active = true }: { embedded?: boole
           ))}
           {ambient !== 'off' &&
             (playing ? (
-              <Button onClick={() => stopSound()}>Stop brown noise</Button>
+              <Button onClick={() => stopSound()}>Stop {label}</Button>
             ) : (
-              <Button onClick={startSound}>Play brown noise</Button>
+              <Button onClick={startSound}>Play {label}</Button>
             ))}
         </div>
         {notice && (

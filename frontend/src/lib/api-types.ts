@@ -6530,6 +6530,7 @@ export interface components {
       /** Focus Topic */
       focus_topic?:
         | (
+            | 'audhs-tutor'
             | 'ai'
             | 'knowledge-engineering'
             | 'cyborg-psychology'
@@ -6603,6 +6604,7 @@ export interface components {
       /** Focus Topic */
       focus_topic?:
         | (
+            | 'audhs-tutor'
             | 'ai'
             | 'knowledge-engineering'
             | 'cyborg-psychology'

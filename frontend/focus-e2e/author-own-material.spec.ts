@@ -59,9 +59,9 @@ test('fresh focused upload to authored lesson, reading, notes, feedback and resu
   const skillsBefore = await request.get(API_URL + '/api/skills')
   expect((await skillsBefore.json()).skills).toEqual([])
   const areas = await request.get(API_URL + '/api/areas')
-  // Six focus topics first, then the optional technologies that this run switches on.
+  // Seven focus topics first, then the optional technologies that this run switches on.
   expect(((await areas.json()).areas as { focus: boolean }[]).map((area) => area.focus)).toEqual([
-    ...Array(6).fill(true),
+    ...Array(7).fill(true),
     ...Array(6).fill(false),
   ])
   await page.goto('/map')

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 400" width="476" height="560" font-family="system-ui, sans-serif" text-anchor="middle">
+  <rect width="340" height="400" rx="10" fill="#fbfaf6"/>
+  <g stroke="#4b635b" stroke-width="2"><path d="M170 62V82M170 140V160M170 218V238M170 296V316"/></g>
+  <path d="M170 88l-6-9h12zM170 166l-6-9h12zM170 244l-6-9h12zM170 322l-6-9h12z" fill="#4b635b"/>
+  <g stroke="#4b635b" stroke-width="1.5">
+    <rect x="30" y="14" width="280" height="48" rx="8" fill="#fff"/>
+    <rect x="30" y="88" width="280" height="52" rx="8" fill="#e2eee8"/>
+    <rect x="30" y="166" width="280" height="52" rx="8" fill="#e2eee8"/>
+    <rect x="30" y="244" width="280" height="52" rx="8" fill="#f6e5cb" stroke-width="3"/>
+    <rect x="30" y="322" width="280" height="64" rx="8" fill="#e2eee8"/>
+  </g>
+  <g fill="#1c2b26" font-size="15">
+    <text x="170" y="44" font-weight="600">1. You ask a question</text>
+    <text x="170" y="109" font-weight="600">2. Program</text><text x="170" y="129">finds matching passages</text>
+    <text x="170" y="187" font-weight="600">3. Program</text><text x="170" y="207">packs a small packet</text>
+    <text x="170" y="265" font-weight="600">4. AI model</text><text x="170" y="285">writes the answer</text>
+    <text x="170" y="343" font-weight="600">5. Program</text><text x="170" y="361">saves the answer.</text><text x="170" y="379">Your skill record stays the same.</text>
+  </g>
+</svg>

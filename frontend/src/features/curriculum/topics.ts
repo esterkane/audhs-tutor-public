@@ -5,6 +5,7 @@ export type Topic = NonNullable<Material['focus_topic']>
 
 /** Focus topics first, then the technologies that are optional modules. */
 export const TOPICS: Record<Topic, string> = {
+  'audhs-tutor': 'How this app works',
   ai: 'Artificial intelligence',
   'knowledge-engineering': 'Knowledge representation and engineering',
   'cyborg-psychology': 'Cyborg psychology',
@@ -23,7 +24,7 @@ export const isTopic = (value: string | null): value is Topic => value !== null 
 
 /** Recorded subject of new material; the topic is what the learner chooses. */
 export function topicDomain(topic: Topic | null): NonNullable<Material['domain']> {
-  if (topic === 'ai' || topic === 'knowledge-engineering' || topic === 'cyborg-psychology') return 'ai_ml'
+  if (topic === 'audhs-tutor' || topic === 'ai' || topic === 'knowledge-engineering' || topic === 'cyborg-psychology') return 'ai_ml'
   if (topic === 'ethics' || topic === 'human-flourishing' || topic === 'universal-artist') return 'meta'
   return 'programming'
 }

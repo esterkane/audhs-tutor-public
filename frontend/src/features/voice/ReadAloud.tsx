@@ -108,7 +108,7 @@ function Speech({ text, label = 'Listen to explanation', quiet = false }: { text
       if (ctl.signal.aborted) return
       setReady(true)
       // Each bounded passage is spoken completely; longer explanations are not silently truncated.
-      const plain = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*#`]/g, '')
+      const plain = text.replace(/!?\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*#`]/g, '')
       const passages = plain.match(/[\s\S]{1,1000}(?:\s|$)|[\s\S]{1,1000}/g) ?? []
       for (const passage of passages) {
         if (ctl.signal.aborted) return

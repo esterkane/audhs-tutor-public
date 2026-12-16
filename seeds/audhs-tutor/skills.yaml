@@ -1,0 +1,208 @@
+# Course about this app, rewritten lesson by lesson from the owner's learning pack (since 2026-12-16) and
+# checked against the code. Evidence and limits: docs/slices/app-course-*.md. Lessons do not lock each other.
+domain: ai_ml
+area: audhs-tutor
+course: "How this app works (seed)"
+
+skills:
+  - slug: app-remember-or-do
+    title: Remember it or do it?
+    description: Why remembering something does not show that you can use it, and why this app keeps two records.
+    success_criteria:
+      - Tell apart remembering, explaining, using, and using in a new situation.
+      - Say what the review plan is for and what the skill record is for.
+      - Name a check that would show whether someone can really do something.
+    # Only remembering can be recorded for this lesson: AI-checked open answers get advice, and an explicit
+    # "I don't know" is recorded without points (the lesson says both).
+    assessment_requirements: {dimensions: [recall], min_items: 3}
+    example_applications: [judging your own progress, reading a training certificate, planning what to practise next]
+    prerequisites: []
+  - slug: app-question-path
+    title: What happens when you ask the tutor?
+    description: The path of a question through the app, what the AI does in it, and what you still have to check.
+    success_criteria:
+      - Say which step the AI model does and which steps the program does.
+      - Use what you see on the screen to say which step probably had a problem.
+      - Say what a source number shows and what it does not show.
+    assessment_requirements: {dimensions: [recall], min_items: 3}
+    example_applications: [using any chat assistant, finding the cause of a problem, checking an answer with sources]
+    prerequisites: []
+
+learning_objects:
+  - skill: app-remember-or-do
+    concept: Remembering and being able to do
+    goal: Say why a good memory score is not proof of a skill, and choose a check that fits the skill.
+    source_files: [remember-it-or-do-it.md]
+    examples:
+      - |-
+        **First aid.** Ana can name all the steps for helping someone who does not breathe.
+
+        1. **What has she shown?** That she remembers the steps.
+        2. **What is still open?** Whether she can do them on a practice doll.
+        3. **Which check fits?** Let her do it on the doll, without the list. A few weeks later, let her do it again.
+      - |-
+        **Your own record.** A lesson shows a full bar, and you answered only choice questions.
+
+        1. **What does the bar show?** You recognised or remembered the right answers.
+        2. **What does it not show?** Whether you can explain or use the idea.
+        3. **What can you do?** Close the lesson and try one example that is not in it.
+    exercises:
+      - "Choose one thing you learned this month. Write one sentence that shows you remember it. Then write one small task that would show you can use it."
+      - "A course promises: 'After our quiz you can secure your home network.' First step, done for you: the quiz has only choice questions, so it can show remembering. Your turn: which task would show that a person can really do it?"
+    success_criteria:
+      - Names what was shown and what is still open.
+      - Chooses a task that matches the skill, not only the words.
+
+  - skill: app-question-path
+    concept: The path of a question
+    goal: Say who does what when you ask the tutor, and where you need to check for yourself.
+    source_files: [what-happens-when-you-ask.md]
+    examples:
+      - |-
+        **No answer at all.** You ask a question and get an error message. The lesson text still opens.
+
+        1. **What works?** The app itself, and the place where lessons are stored.
+        2. **What may not work?** The search or the AI model. Both are needed for a normal answer.
+        3. **What can you do now?** Read on, and ask again later. Your question was not a mistake.
+      - |-
+        **A source number that does not fit.** Invented answer: "Review cards always come back after three days [2]." You open passage 2. It says: "If you answered well, the app waits longer."
+
+        1. **Does passage 2 exist?** Yes. That is what the program checked.
+        2. **Does it say three days?** No. It says nothing about a number of days.
+        3. **What follows?** The sentence is not supported, although it has a source number.
+    exercises:
+      - "Ask the tutor one question about this lesson. Then look at the answer: is there a source number? Open the passage and decide whether it really says this."
+      - "The tutor says: 'As you told me this morning, you already know databases.' But you never wrote that. First step, done for you: the packet holds only a summary and a few earlier answers, not your whole day. Your turn: which step did the program do, which step did the model do, and where did the wrong sentence come from?"
+    success_criteria:
+      - Names the step, not only "the AI".
+      - Opens the passage before trusting a source number.
+
+assessments:
+  - skill: app-remember-or-do
+    kind: mcq
+    item:
+      question: "Tom can recite what each traffic sign means. He has never driven. What has he shown?"
+      options: ["That he can drive in easy traffic", "That he remembers the signs", "That he will drive well after one lesson", "Nothing that is useful"]
+      answer: 1
+      explanation: "Reciting shows remembering. It is useful for driving later, but whether he can drive is still open."
+  - skill: app-remember-or-do
+    kind: mcq
+    item:
+      question: "Which question does the review plan answer?"
+      options: ["How good are you at this skill?", "Did you understand the lesson?", "Which topic is the most important?", "When should you see this again?"]
+      answer: 3
+      explanation: "The review plan only sets the next date. What you have shown so far is in the skill record."
+  - skill: app-remember-or-do
+    kind: mcq
+    item:
+      question: "You write a very good open answer, and the AI says it is right. What happens to your skill record?"
+      options: ["It stays the same, because the AI that checks can be wrong", "It goes up, because the AI confirmed the answer", "It goes down, because open answers are harder", "It is full, because explaining is the highest skill"]
+      answer: 0
+      explanation: "The feedback is advice. This also has a disadvantage: a really good explanation is missing from your record."
+  - skill: app-remember-or-do
+    kind: mcq
+    item:
+      question: "Lea gets 95% in a word test on Monday. She wants to find out whether she will still know the words next month. What helps?"
+      options: ["Repeat the same test on Monday evening", "Read the word list once more", "Take another test in a month", "Nothing, 95% already shows it"]
+      answer: 2
+      explanation: "A result today does not tell you what will be left later. Only a later test shows that."
+  - skill: app-remember-or-do
+    kind: explain_back
+    item:
+      prompt: "A friend asks: 'Why does your app need two records? One score would be enough.' 1. What is the review plan for? 2. What is the skill record for? 3. Give one example where a person remembers something but cannot use it."
+    rubric:
+      - {criterion: "Says the review plan decides when something comes back", keywords: [when, again, later, date, repeat]}
+      - {criterion: "Says the skill record keeps what a person has shown they can do", keywords: [shown, can do, skill, able]}
+      - {criterion: "Gives an example of someone who remembers something but cannot use it", keywords: [remember, know, cannot, "can't", but]}
+  - skill: app-remember-or-do
+    kind: explain_back
+    item:
+      prompt: "In this app, a correct answer after a hint counts in the skill record like a correct answer without a hint. 1. Why can that be misleading? 2. What would you change?"
+    rubric:
+      - {criterion: "Says that with a hint it is not clear what the person can do alone", keywords: [alone, without, help, own]}
+      - {criterion: "Proposes a sensible change, for example marking helped answers or asking again later without help", keywords: [mark, label, separate, again, later, less]}
+  # Later questions: offered two days after every question above has been answered once.
+  - skill: app-remember-or-do
+    kind: explain_back
+    item:
+      available_after_days: 2
+      prompt: "From memory: 1. Which four kinds of 'knowing' did the lesson tell apart? 2. Which two records does the app keep, and what is each one for? 3. Name one way in which the records can be wrong."
+    rubric:
+      - {criterion: "Names remembering, explaining, using, and using in a new situation, in any words", keywords: [remember, explain, use, new]}
+      - {criterion: "Names the review plan and the skill record and says what each is for", keywords: [review, skill, when, shown]}
+      - {criterion: "Names one known limit: open answers do not count, hints are hardly visible, or limits such as the 60% estimate were chosen and not tested", keywords: [open, hint, help, "60", chosen]}
+  - skill: app-remember-or-do
+    kind: transfer
+    item:
+      available_after_days: 2
+      prompt: "A company gives all employees a 20-minute video about fake emails. After it, 98% pass a quiz with choice questions. The manager says: 'Our people can now recognise fake emails.' 1. What does the 98% show? 2. What does it not show? 3. How would you find out, and when?"
+    rubric:
+      - {criterion: "Says the quiz shows that people remember or recognise what the video said", keywords: [remember, recognise, recognize, video, quiz]}
+      - {criterion: "Says it does not show how they act with real emails in daily work", keywords: [real, work, act, email, do]}
+      - {criterion: "Proposes a realistic task, for example harmless test emails", keywords: [test, task, send, example, real]}
+      - {criterion: "Places the check some time later, not only directly after the video", keywords: [later, week, month, after]}
+
+  - skill: app-question-path
+    kind: mcq
+    item:
+      question: "Which step does the AI model do that writes your answer?"
+      options: ["It saves the answer in your history", "It decides which passages go into the packet", "It writes text from the packet it was given", "It changes your skill record"]
+      answer: 2
+      explanation: "Finding passages, packing, saving and keeping records are done by the program. The model writes."
+  - skill: app-question-path
+    kind: mcq
+    item:
+      question: "An answer contains the source number [2]. What has the program checked?"
+      options: ["That passage 2 was in the packet", "That passage 2 proves the sentence", "That the answer is correct", "That a person has read passage 2"]
+      answer: 0
+      explanation: "The number only shows where to look. Whether the passage supports the sentence is something you see when you read it."
+  - skill: app-question-path
+    kind: mcq
+    item:
+      question: "You get an error message instead of an answer, but the lesson text still opens. What fits best?"
+      options: ["Your lessons were deleted", "The search or the AI model is not running", "You asked the question in the wrong way", "Your skill record is too low"]
+      answer: 1
+      explanation: "The lesson text needs neither the search nor the model. So it still opens when one of them is not running."
+  - skill: app-question-path
+    kind: mcq
+    item:
+      question: "An hour ago you told the tutor something important. Now it answers as if it did not know. What is the most likely reason?"
+      options: ["The tutor is ignoring you", "Your skill record was deleted", "It was not in the new small packet for this question", "The model is still learning your history"]
+      answer: 2
+      explanation: "For each question the model gets a new small packet, not your whole history. If something matters, write it into your question again."
+  - skill: app-question-path
+    kind: explain_back
+    item:
+      prompt: "A friend says: 'The AI in your app knows everything about me and decides what I learn next.' 1. What does the model really get to see? 2. Who keeps the records? 3. What does the model do?"
+    rubric:
+      - {criterion: "Says the model sees only a small packet for each question, not the whole history", keywords: [packet, small, only, not, history]}
+      - {criterion: "Says the program, not the model, keeps the records", keywords: [program, code, app, records, saves]}
+      - {criterion: "Says the model writes the answer", keywords: [write, writes, text, answer]}
+  - skill: app-question-path
+    kind: explain_back
+    item:
+      prompt: "'A wrong answer does not look like an error.' 1. Explain this sentence in your own words. 2. Why can the program not notice it? 3. What can you do?"
+    rubric:
+      - {criterion: "Says that a false answer can be fluent and complete, with no warning", keywords: [fluent, good, sounds, normal, no warning, no error]}
+      - {criterion: "Says the program checks steps or source numbers, not whether a sentence is true", keywords: [check, step, number, true, meaning]}
+      - {criterion: "Names a useful action, for example opening the passage or comparing with another source", keywords: [open, read, passage, source, compare, check]}
+  # Later questions: offered two days after every question above has been answered once.
+  - skill: app-question-path
+    kind: explain_back
+    item:
+      available_after_days: 2
+      prompt: "From memory: 1. Which steps does a question take in this app? 2. Which step is AI writing? 3. What does a source number not tell you?"
+    rubric:
+      - {criterion: "Names finding passages, packing, writing and saving, in any words", keywords: [find, search, pack, write, save]}
+      - {criterion: "Says the model only writes the answer", keywords: [model, ai, writes, answer]}
+      - {criterion: "Says the number does not show that the passage supports the sentence", keywords: [support, true, says, prove, correct]}
+  - skill: app-question-path
+    kind: transfer
+    item:
+      available_after_days: 2
+      prompt: "A city has a chat assistant for questions about rubbish collection. It searches the city's documents, and an AI model writes the reply. Anna asks when paper is collected in her street. She gets a friendly, clear reply with a link. She puts out the paper, and nobody comes. 1. Name two different steps where the mistake could have happened. 2. For each step, say what you would look at to find out. 3. What could Anna have checked before?"
+    rubric:
+      - {criterion: "Names the search or the documents as one possible place, for example an old or wrong document", keywords: [search, document, old, wrong, passage, street]}
+      - {criterion: "Names the writing by the model as another possible place, for example a date that is not in the document", keywords: [model, ai, wrote, invent, date]}
+      - {criterion: "Says what to look at for each step, for example which document was found and whether it says the same as the reply", keywords: [look, compare, which, found, says]}
+      - {criterion: "Says Anna could have opened the link and compared it with the reply", keywords: [link, open, read, compare, check]}

@@ -71,6 +71,7 @@ function optionLabel(key: string, value: string) {
     low_capacity: 'Low capacity',
     worked_example: 'Worked example',
     brown_noise: 'Brown noise',
+    birds: 'Bird sounds',
   }
   return labels[value] ?? (value || '(none)')
 }

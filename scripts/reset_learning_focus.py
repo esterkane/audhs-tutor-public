@@ -58,7 +58,7 @@ async def run(args: argparse.Namespace) -> dict:
                 raise ValueError(
                     "Select an existing learner explicitly when there are multiple profiles"
                 )
-            before = await focus_reset.plan(db, owner)
+            before = await focus_reset.plan(db, owner, renew=args.renew)
             if not args.apply:
                 return {"mode": "plan", **before}
             if not args.backup:
@@ -66,7 +66,7 @@ async def run(args: argparse.Namespace) -> dict:
             # End the read transaction before taking a consistent SQLite backup and applying.
             await db.rollback()
             await asyncio.to_thread(backup, database, Path(args.backup))
-            cutoff = await focus_reset.apply(db, owner)
+            cutoff = await focus_reset.apply(db, owner, renew=args.renew)
             return {
                 "mode": "applied",
                 "reference_before": cutoff,
@@ -82,6 +82,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--backup")
+    parser.add_argument(
+        "--renew", action="store_true", help="move an existing boundary to now (retires newer items)"
+    )
     parser.add_argument("--learner-id")
     try:
         print(json.dumps(asyncio.run(run(parser.parse_args())), indent=2))

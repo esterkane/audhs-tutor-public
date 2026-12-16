@@ -23,6 +23,12 @@ class FocusTopic:
 
 FOCUS = (
     FocusTopic(
+        "audhs-tutor",
+        "How this app works",
+        "Learn AI, learning science and software with this app as the example.",
+        ("audhs-tutor", "how this app works", "learning kernel"),
+    ),
+    FocusTopic(
         "ai",
         "Artificial intelligence",
         "How AI systems work, what they can and cannot do, and how to build and check them.",

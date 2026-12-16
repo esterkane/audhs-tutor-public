@@ -45,7 +45,7 @@ describe('Together audio ownership', () => {
     claimReading(() => {})()
     vi.unstubAllGlobals()
   })
-  function setup() {
+  function setup(ambient = 'brown') {
     const instances: {
       stop: ReturnType<typeof vi.fn>
       close: ReturnType<typeof vi.fn<() => Promise<void>>>
@@ -64,8 +64,8 @@ describe('Together audio ownership', () => {
             resolve: () => {},
             reject: () => {},
           }) - 1
-        createBuffer() {
-          return { getChannelData: () => new Float32Array(32) }
+        createBuffer(_channels: number, length: number) {
+          return { getChannelData: () => new Float32Array(length) }
         }
         createBufferSource() {
           return { connect: (gain: unknown) => gain, start: vi.fn(), stop: instances[this.state].stop }
@@ -88,7 +88,7 @@ describe('Together audio ownership', () => {
       'fetch',
       vi.fn(async (url: string) =>
         jsonResponse(
-          url.endsWith('/api/preferences') ? { values: { 'ui.ambient': 'brown' }, specs: [] } : null,
+          url.endsWith('/api/preferences') ? { values: { 'ui.ambient': ambient }, specs: [] } : null,
         ),
       ),
     )
@@ -158,6 +158,21 @@ describe('Together audio ownership', () => {
     await screen.findByText(/Ambient sound can be enabled/)
     expect(instances[0].stop).toHaveBeenCalledOnce()
     expect(useReadingControls.getState().reading).toBeNull()
+  })
+  it('plays bird sounds under their own name and stops when another sound is chosen', async () => {
+    const instances = setup('birds')
+    function Switch() {
+      const query = useQueryClient()
+      return <button onClick={() => query.setQueryData(['preferences'], { values: { 'ui.ambient': 'brown_noise' }, specs: [] })}>Choose brown noise</button>
+    }
+    renderApp(<><Together /><Switch /></>)
+    fireEvent.click(await screen.findByRole('button', { name: 'Play bird sounds' }))
+    await act(async () => instances[0].resolve())
+    expect(useReadingControls.getState().reading?.status).toBe('Playing bird sounds')
+    fireEvent.click(screen.getByRole('button', { name: 'Choose brown noise' }))
+    expect(await screen.findByRole('button', { name: 'Play brown noise' })).toBeVisible()
+    expect(instances[0].stop).toHaveBeenCalledOnce()
+    expect(instances).toHaveLength(1) // the new choice waits for Play
   })
   it('releases ownership on current resume failure and unmount', async () => {
     const instances = setup()

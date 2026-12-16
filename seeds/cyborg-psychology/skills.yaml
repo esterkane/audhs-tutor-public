@@ -8,7 +8,7 @@ course: "Cyborg psychology (seed)"
 skills:
   - slug: cy-explain-or-do
     title: Explain it or do it for me?
-    description: How to tell a good result with AI from a skill of your own, and what studies on learning with AI do and do not show.
+    description: How to use AI so that you still learn, and how to check claims about AI and learning.
     success_criteria:
       - Separate a score reached with AI from what a person can do without it.
       - Say what was assigned by chance in a study, what people chose, and which conclusion each supports.
@@ -21,14 +21,14 @@ skills:
 learning_objects:
   - skill: cy-explain-or-do
     concept: Performance with a tool and skill without it
-    goal: Decide how to use AI for a learning task, and judge what a study about learning with AI does and does not show.
+    goal: Choose how to use AI when you want to learn, and say what a study about AI and learning shows.
     source_files: [explain-it-or-do-it-for-me.md]
     examples:
-      - "Judging a claim. Invented report: 'Students with our AI app solved 40% more exercises, so they learned more.' The exercises were solved with the app open, so the number shows performance with the tool. Nothing shows what the students can do alone. A fair claim is: 'Students solved more exercises while they used the app.'"
-      - "Changing a request. 'Write the summary of this chapter for me' gives you a result. If you want to understand the chapter, write: 'I will summarise this chapter in five sentences. Tell me which important point is missing. Do not write the summary.' You do the recalling, and AI checks it."
+      - "Changing a request. 'Write the summary of this chapter for me' gives you a result. If you want to understand the chapter, write: 'I will summarise this chapter in five sentences. Tell me which important point is missing. Do not write the summary.' Now you do the main step, and AI checks it."
+      - "Checking a claim. Invented report: 'Students with our AI app solved 40% more exercises, so they learned more.' The app was open while they solved them. So the number shows students and app together. It does not show what they can do alone. A fair claim is: 'Students solved more exercises while they used the app.'"
     exercises:
-      - "Invented study: learners chose for themselves whether to use AI hints or full answers. A week later the hint group scored higher, without AI. First step, done for you: the test was later and without AI, so it measures skill. Your turn: was the way of using AI assigned or chosen? What does that mean for the conclusion?"
       - "Take one thing you asked AI to do this week. Decide whether you wanted the result or the skill. If you wanted the skill, write the request again so that you do the main step yourself."
+      - "Invented study: learners chose for themselves whether to use AI hints or full answers. A week later the hint group scored higher, without AI. First step, done for you: the test was later and without AI, so it measures skill. Your turn: was the way of using AI assigned or chosen? What does that mean for the conclusion?"
     success_criteria:
       - Names whether AI was available in the test before drawing a conclusion.
       - Names what was assigned and what was chosen.

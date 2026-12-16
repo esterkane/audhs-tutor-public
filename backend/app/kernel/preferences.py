@@ -318,7 +318,7 @@ PREFERENCES: dict[str, PrefSpec] = {
             key="ui.ambient",
             type="enum",
             default="off",
-            choices=["off", "brown_noise"],
+            choices=["off", "brown_noise", "birds"],
             description="Ambient sound on the body-doubling screen (opt-in, never autoplays)",
         ),
     ]

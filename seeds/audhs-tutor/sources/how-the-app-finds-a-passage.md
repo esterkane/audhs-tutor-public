@@ -58,12 +58,12 @@ So the app looks only at the **place** on each list. Here is a simple version: p
 
 **What happened:** B wins, although it is only second in the word search. It is high on both lists.
 
-The app uses a slightly different formula, with smaller steps between the places. The idea is the same.
+The app uses a slightly different formula, with smaller steps between the places. The idea is the same. Afterwards, a second AI model may sort the passages once more. So the list you see can have a different order than this table.
 
 ## What the search cannot do {skill: app-find-passage}
 
 - **It cannot find what is not there.** If your material has no answer, no search can find one.
-- **It does not say "nothing fits".** It returns the closest passages, even when they are not close at all. If you ask about baking bread and there are only texts about computers, you can still get a computer text.
+- **It does not notice that a passage fits badly.** It offers the closest ones it has, even when they are not close at all. If you ask about baking bread and there are only texts about computers, you can still get a computer text. Sometimes it finds nothing. But getting a result does not mean that it fits.
 - **It does not check the truth.** An old or wrong passage can be at the top, because it fits the words.
 
 **Why this matters:** the AI model gets these passages. If they do not fit, the answer can sound good and still miss your question.

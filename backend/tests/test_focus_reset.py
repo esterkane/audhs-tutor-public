@@ -193,6 +193,10 @@ async def test_renewing_the_boundary_retires_newer_lessons_and_deletes_nothing(d
         "app-ai-writes",
         "app-ask-tutor",
         "app-find-passage",
+        "app-text-orders",
+        "app-which-model",
+        "app-lesson-made",
+        "app-know-remember",
     }
 
 

@@ -1,5 +1,5 @@
 import { HomeTopicPreparation } from '../features/areas/HomeTopicPreparation'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router-dom'
 import { useMode } from '../stores/mode'
@@ -272,6 +272,31 @@ it('offers activation in the start card for an empty selected area without repla
   expect(screen.getByText(/has no activated lessons yet|No lesson is available in Local models/)).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
   expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/api/sessions'))).toBe(false)
+  // Review only can still start a session, so its capacity stays choosable next to it.
+  const others = within(screen.getByRole('region', { name: 'Other ways to learn', hidden: true }))
+  expect(others.getByRole('button', { name: /low capacity/i, hidden: true })).toBeEnabled()
+})
+
+it.each([false, true])('does not promise a lesson when the plan has none (maintenance %s)', async (maintenance) => {
+  useMode.setState({ sessionId: null, mode: 'low_capacity', energy: 2, socratic: false })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url.endsWith('/api/preferences'))
+        return jsonResponse({ values: { 'planner.maintenance': maintenance } })
+      if (url.endsWith('/api/skills'))
+        return jsonResponse({ skills: [session.next_skill], next_skill_id: 'k1' })
+      if (url.includes('/api/plan/preview')) return jsonResponse({ blocks: session.plan, total_min: 8 })
+      return jsonResponse(null)
+    }),
+  )
+  renderApp(<Home />)
+  const card = within(await screen.findByRole('group', { name: 'New session' }))
+  expect(await card.findByText('Review and recap')).toBeVisible()
+  expect(card.queryByText('Dot product')).not.toBeInTheDocument()
+  expect(
+    card.getByText(maintenance ? /Maintenance planning is on/ : /This plan has no new lesson today/),
+  ).toBeVisible()
 })
 
 it('waits for the switched topic lookup and then starts its session', async () => {

@@ -1,6 +1,6 @@
 import { useComfort } from './comfortStore'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { BreakReminder, ComfortMenu } from './ComfortControls'
 import { useGenerationActivity } from './generationActivity'
@@ -69,4 +69,18 @@ it('shows Stop next to Comfort only while sound is active and returns focus to C
   expect(useReadingControls.getState().reading).toBeNull()
   expect(screen.queryByRole('button', { name: 'Stop voice activity' })).toBeNull()
   expect(screen.getByRole('button', { name: 'Comfort' })).toHaveFocus()
+})
+
+it('moves focus into the panel and stays closed after going back and forward', () => {
+  function Moves() {
+    const go = useNavigate()
+    return <><button onClick={() => go(-1)}>Back</button><button onClick={() => go(1)}>Forward</button></>
+  }
+  render(<MemoryRouter initialEntries={['/projects', '/projects?id=1']}><ComfortMenu /><Moves /></MemoryRouter>)
+  fireEvent.click(screen.getByRole('button', { name: 'Comfort' }))
+  expect(screen.getByRole('button', { name: 'Focus mode' })).toHaveFocus()
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Forward' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
 })

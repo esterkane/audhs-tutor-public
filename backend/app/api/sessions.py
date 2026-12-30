@@ -10,6 +10,7 @@ from app.api.plan import build_plan, plan_to_json, session_lock
 from app.api.tutor_preparation import schedule_preparation
 from app.core.errors import AppError
 from app.db import models
+from app.db.base import utcnow_iso
 from app.db.models import Assessment, ReviewItem, Session
 from app.kernel import (
     adaptation,
@@ -181,7 +182,8 @@ async def _out(db: DB, learner_id: str, s: Session) -> SessionOut:
         experiment=await _experiment_info(db, learner_id, s),
         saved_at=await db.scalar(
             select(func.max(models.SessionCheckpoint.ts)).where(
-                models.SessionCheckpoint.session_id == s.id
+                models.SessionCheckpoint.session_id == s.id,
+                models.SessionCheckpoint.expires_at > utcnow_iso(),
             )
         ),
     )

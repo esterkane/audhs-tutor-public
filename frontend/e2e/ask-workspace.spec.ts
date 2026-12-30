@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
-import { API } from './helpers'
+import axe from 'axe-core'
+import { API, openHomeMore } from './helpers'
 import { emptyBrief, type Brief } from '../src/features/ask/conversationBrief'
 
 async function fixture(page: Page, mode: 'complete' | 'partial' | 'slow' | 'reuse' = 'complete') {
@@ -34,14 +35,85 @@ async function fixture(page: Page, mode: 'complete' | 'partial' | 'slow' | 'reus
   return requests
 }
 
+async function openSettledHome(page: Page, savedSession: boolean) {
+  // Home briefly renders a short loading status in place of its full start card.
+  // Observe the initial data responses and the rendered result before checking geometry.
+  const paths = ['/api/sessions/current', '/api/preferences', '/api/skills',
+    '/api/plan/preview', '/api/areas', '/api/curriculum/material']
+  const loaded = paths.map(path => page.waitForResponse(response =>
+    new URL(response.url()).pathname === path && response.request().method() === 'GET',
+  ))
+  const [responses] = await Promise.all([Promise.all(loaded), page.goto('/')])
+  for (const response of responses)
+    expect(response.ok(), `${new URL(response.url()).pathname}: ${response.status()}`).toBe(true)
+  await expect(page.getByRole('group', {
+    name: savedSession ? 'Saved session' : 'New session', exact: true,
+  })).toBeVisible()
+  await expect(page.getByText('Checking your lesson selection…', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Planning…', { exact: true })).toHaveCount(0)
+  await page.evaluate(() => document.fonts.ready)
+}
+
+const homeViewports = [
+  [320, 568], [320, 900], [390, 667], [390, 844], [390, 900], [1280, 900],
+] as const
+
+for (const [width, height] of homeViewports) test(`Settled Home keeps Ask in the first viewport without a saved session ${width}x${height}`, async ({ page }, info) => {
+  await fixture(page)
+  await page.setViewportSize({ width, height })
+  await page.route('**/api/preferences', route => route.fulfill({ json: { values: {
+    'goal.course': '', 'goal.area': '', 'session.default_mode': 'steady', 'planner.maintenance': false,
+  } } }))
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/api/sessions/current', async route => {
+    await held
+    await route.fulfill({ json: null })
+  })
+  try {
+    const settled = openSettledHome(page, false)
+    await expect(page.getByText('Checking your saved session…', { exact: true })).toBeVisible()
+    release()
+    await settled
+    await expect(page.getByRole('button', { name: /Steady Review, then one new idea/ })).toHaveAttribute('aria-pressed', 'true')
+    // Keep the first-visit comfort notice and all capacity controls; no pre-scroll or focus.
+    await expect(page.getByRole('complementary', { name: 'Reading comfort' })).toBeVisible()
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const ask = page.getByRole('link', { name: 'Ask a question', exact: true })
+    await expect(ask).toBeInViewport({ ratio: 1 })
+    expect(await ask.evaluate(element => {
+      const box = element.getBoundingClientRect()
+      return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+    })).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.addScriptTag({ content: axe.source })
+    const violations = await page.evaluate(async () =>
+      (await (window as unknown as { axe: typeof axe }).axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
+      })).violations.map(violation => ({ id: violation.id, nodes: violation.nodes.map(node => node.target) })),
+    )
+    expect(violations).toEqual([])
+    await page.screenshot({ path: info.outputPath(`settled-home-${width}x${height}.png`), fullPage: true })
+    await ask.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'Ask', exact: true })).toBeVisible()
+  } finally { release() }
+})
+
 for (const width of [390, 1280]) test(`Ask preserves sessions, supports keyboard suggestions and follow-ups ${width}`, async ({ page, request }, info) => {
   const before = await (await request.get(`${API}/api/sessions/current`)).json()
   const calls = await fixture(page)
   await page.setViewportSize({ width, height: 900 })
-  await page.goto('/')
+  await openSettledHome(page, Boolean(before?.id))
+  // With a saved session, Ask sits in the closed "Start something else" row (wireframe J1).
+  if (before?.id) await openHomeMore(page)
   const askEntry = page.getByRole('link', { name: 'Ask a question', exact: true })
-  await expect(askEntry).toBeInViewport()
-  await expect(askEntry).toHaveAccessibleDescription('Explore any area. Keeps your saved session in place.')
+  // Cards above the link load late and can push it out of view again, so scroll until it stays.
+  if (before?.id) await expect(async () => {
+    await askEntry.scrollIntoViewIfNeeded()
+    await expect(askEntry).toBeInViewport({ timeout: 500 })
+  }).toPass({ timeout: 10_000 })
+  else await expect(askEntry).toBeInViewport()
   await askEntry.focus()
   await expect(askEntry).toBeFocused()
   await page.screenshot({ path: info.outputPath(`home-ask-${width}.png`), fullPage: true })

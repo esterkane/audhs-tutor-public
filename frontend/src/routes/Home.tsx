@@ -232,13 +232,16 @@ function HomeOverview() {
   const noLessons = skills.data?.skills?.every((skill) => skill.teachable === false) ?? false
   const waitingDraft = areas.data?.areas?.flatMap((area) => area.lesson_draft_ids ?? [])[0]
   // With no lesson anywhere, a remembered topic cannot help; the next step is a first lesson.
-  const reviewFirst =
-    noLessons && (waitingDraft ? !selectedArea : !areaGoal && !goal && areas.isSuccess)
+  const reviewFirst = noLessons && (waitingDraft ? !selectedArea : !areaGoal && !goal && areas.isSuccess)
   const emptySelection =
     !selectionPending && !selectionFailed && !nextSkill && (Boolean(areaGoal || goal) || noLessons)
   const scaffold = preview.data?.blocks.find((b) => b.type === 'new_material')?.reason
   const planMinutes = preview.data?.total_min
   const planBlocks = preview.data?.blocks?.length
+  // Maintenance and some low-capacity plans hold no new lesson; the card must not promise one.
+  const reviewPlan =
+    Boolean(nextSkill && preview.data?.blocks) && !preview.data?.blocks.some((b) => b.type === 'new_material')
+  const maintenance = prefs.data?.values?.['planner.maintenance'] === true
   const savedSession = resumable ? current.data : null
   const savedMinutes = (savedSession?.plan ?? []).reduce((sum, block) => {
     const minutes = Number(block.planned_min)
@@ -250,6 +253,38 @@ function HomeOverview() {
       ? ` ${due >= 100 ? 'At least ' : ''}${due} ${due === 1 ? 'review is' : 'reviews are'} due.`
       : ''
 
+  const capacityControls = (
+    <fieldset id="home-capacity" disabled={quickReviewBusy} className="grid min-w-0 gap-4">
+      <legend className="sr-only">Capacity and energy</legend>
+      <Choice<Mode>
+        segmented
+        stackOnNarrow
+        label="Capacity today"
+        options={(Object.keys(MODE_LABELS) as Mode[]).map((m) => ({
+          value: m,
+          label: MODE_LABELS[m].title,
+          hint: MODE_LABELS[m].hint,
+        }))}
+        value={mode}
+        onChange={(value) => {
+          // A late saved default must not replace the learner's choice for this visit.
+          preselected.current = true
+          setMode(value)
+        }}
+      />
+      <div className="max-w-80">
+        <Choice<number>
+          segmented
+          label="Energy now"
+          options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) }))}
+          value={energy}
+          onChange={setEnergy}
+          columns={5}
+        />
+      </div>
+    </fieldset>
+  )
+
   const newSessionCard = (
     <Card lift aria-label="New session" role="group" className="grid gap-4 sm:p-6">
       <CardTitle className="mb-0">Start with one useful step</CardTitle>
@@ -259,18 +294,37 @@ function HomeOverview() {
             ? 'Checking your lesson selection…'
             : selectionFailed
               ? 'Lesson selection unavailable'
-              : (nextSkill?.title ??
-                (reviewFirst
-                  ? waitingDraft
-                    ? 'Your first lesson is ready to review'
-                    : 'No lesson yet'
-                  : 'Choose an available lesson'))}
+              : reviewPlan
+                ? 'Review and recap'
+                : (nextSkill?.title ??
+                  (reviewFirst
+                    ? waitingDraft
+                      ? 'Your first lesson is ready to review'
+                      : 'No lesson yet'
+                    : 'Choose an available lesson'))}
         </p>
-        {nextSkill && (
-          <p className="text-sm text-muted">
-            Recommended because it is the next lesson{' '}
-            {areaGoal || goal ? `in ${topicLabel}` : 'on your skill map'} and{' '}
-            {nextSkill.prerequisites?.length ? 'its prerequisites are met' : 'needs no earlier lesson'}.
+        {reviewPlan ? (
+          maintenance ? null : (
+            <p className="text-sm text-muted">
+              This plan has no new lesson today: earlier material first, then a short recap.
+            </p>
+          )
+        ) : (
+          nextSkill && (
+            <p className="text-sm text-muted">
+              Recommended because it is the next lesson{' '}
+              {areaGoal || goal ? `on the way to ${topicLabel}` : 'on your skill map'} and{' '}
+              {nextSkill.prerequisites?.length ? 'its prerequisites are met' : 'needs no earlier lesson'}.
+            </p>
+          )
+        )}
+        {maintenance && (
+          <p role="status" className="text-sm">
+            Maintenance planning is on: new sessions use brief recall and recap. Saved sessions keep their
+            existing plan.{' '}
+            <Link className="underline" to="/preferences">
+              Change maintenance planning in Settings
+            </Link>
           </p>
         )}
         {emptySelection && (
@@ -312,37 +366,7 @@ function HomeOverview() {
           Could not load your lesson selection. Your selected topic is unchanged.
         </StatusLine>
       )}
-      {!emptySelection && (
-        <fieldset disabled={quickReviewBusy} className="grid min-w-0 gap-4">
-          <legend className="sr-only">Capacity and energy</legend>
-          <Choice<Mode>
-            segmented
-            stackOnNarrow
-            label="Capacity today"
-            options={(Object.keys(MODE_LABELS) as Mode[]).map((m) => ({
-              value: m,
-              label: MODE_LABELS[m].title,
-              hint: MODE_LABELS[m].hint,
-            }))}
-            value={mode}
-            onChange={(value) => {
-              // A late saved default must not replace the learner's choice for this visit.
-              preselected.current = true
-              setMode(value)
-            }}
-          />
-          <div className="max-w-80">
-            <Choice<number>
-              segmented
-              label="Energy now"
-              options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) }))}
-              value={energy}
-              onChange={setEnergy}
-              columns={5}
-            />
-          </div>
-        </fieldset>
-      )}
+      {!emptySelection && capacityControls}
       <div className="flex flex-wrap items-center gap-4">
         {emptySelection && unlistedGoal && !reviewFirst ? (
           <Button
@@ -434,13 +458,17 @@ function HomeOverview() {
     const more = document.getElementById('home-more') as HTMLDetailsElement | null
     if (!more) return
     more.open = true
-    const target = more.querySelector<HTMLElement>('[aria-pressed="true"]') ?? more.querySelector('summary')
+    const target =
+      more.querySelector<HTMLElement>('#home-capacity [aria-pressed="true"]') ?? more.querySelector('summary')
     target?.focus()
   }
 
   return (
     <div className="grid grid-cols-1 min-w-0 gap-6">
-      <h1 className="text-page-title font-semibold">Home</h1>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <h1 className="text-page-title font-semibold">Home</h1>
+        {!savedSession && askAndProjects}
+      </div>
       {current.isError ? (
         <StatusLine
           tone="danger"
@@ -476,7 +504,10 @@ function HomeOverview() {
               aria-describedby="saved-session-topic saved-session-next"
               onClick={() => {
                 prepareResumedTutor(savedSession.id)
-                setSession(savedSession.id, savedSession.state?.skill_id ?? savedSession.next_skill?.id ?? null)
+                setSession(
+                  savedSession.id,
+                  savedSession.state?.skill_id ?? savedSession.next_skill?.id ?? null,
+                )
                 nav(routeForPhase(savedSession.state))
               }}
             >
@@ -492,7 +523,7 @@ function HomeOverview() {
           <p>
             Today: {MODE_LABELS[savedSession.mode as Mode]?.title ?? MODE_LABELS[mode].title} · energy{' '}
             {savedSession.energy ?? energy}
-            {savedMinutes > 0 ? ` · about ${savedMinutes} min` : ''}
+            {savedMinutes > 0 ? ` · full plan about ${savedMinutes} min` : ''}
           </p>
           <Button variant="ghost" size="sm" aria-label="Change for a new session" onClick={openNewSession}>
             Change
@@ -531,35 +562,26 @@ function HomeOverview() {
                 <Link to="/map">Whole skill map</Link>
               </Button>
               <Button asChild>
-                <Link to="/explore">Learning areas</Link>
+                <Link to="/explore">Explore</Link>
               </Button>
             </div>
+            {emptySelection && !savedSession && capacityControls}
             <p id="review-only-note" className="text-sm text-muted">
-              Review only shows due cards and keeps your saved lesson in place.
+              {savedSession
+                ? 'Review only shows due cards and keeps your saved session in place.'
+                : 'Review only shows due cards. It starts a session with your capacity and energy from this page.'}
             </p>
             {quickReviewError && (
               <StatusLine tone="danger">
-                Could not open the review: {quickReviewError} Your saved session has not been ended. Try Review
-                only again.
+                Could not open the review: {quickReviewError} Your saved session has not been ended. Try
+                Review only again.
               </StatusLine>
             )}
           </section>
           {savedSession && askAndProjects}
           <FocusTopics />
-          {prefs.data?.values?.['planner.maintenance'] === true ? (
-            <p role="status" className="text-sm">
-              Maintenance planning is on: new sessions use brief recall and recap. Saved sessions keep their
-              existing plan.{' '}
-              <Link className="underline" to="/preferences">
-                Change maintenance planning in Settings
-              </Link>
-            </p>
-          ) : (
-            <ReadyLaterQuestions />
-          )}
+          {!maintenance && <ReadyLaterQuestions />}
           <AdaptationCards collapsed />
-          <NextStartCue />
-          <PromotedReminders />
           <Disclosure label="Saved material · clear / ask me later">
             <p className="text-sm text-muted">
               Your labels are reminders, separate from assessed mastery and scheduled reviews.
@@ -570,7 +592,11 @@ function HomeOverview() {
               <p key={id} className="mt-2">
                 {status === 'later' ? 'Ask me later' : 'Clear'}:{' '}
                 {skills.data?.skills.find((s) => s.id === id)?.title ?? id}{' '}
-                <Button size="sm" disabled={start.isPending || quickReviewBusy} onClick={() => void begin(id)}>
+                <Button
+                  size="sm"
+                  disabled={start.isPending || quickReviewBusy}
+                  onClick={() => void begin(id)}
+                >
                   Revisit this lesson
                 </Button>
               </p>
@@ -587,7 +613,11 @@ function HomeOverview() {
                 className="block w-full min-w-0 max-w-full border border-line rounded-md px-2 py-1 mt-1"
                 value={areaGoal}
                 disabled={
-                  quickReviewBusy || setPref.isPending || skills.isFetching || areas.isPending || prefs.isPending
+                  quickReviewBusy ||
+                  setPref.isPending ||
+                  skills.isFetching ||
+                  areas.isPending ||
+                  prefs.isPending
                 }
                 onChange={(e) => setPref.mutate({ key: 'goal.area', value: e.target.value })}
               >
@@ -614,8 +644,8 @@ function HomeOverview() {
               </p>
             )}
             <p className="text-sm text-muted my-2">
-              An area goal takes precedence over the course goal below and uses activated lessons across sources.
-              If it has no active lessons yet, review and activate a draft before starting.{' '}
+              An area goal takes precedence over the course goal below and uses activated lessons across
+              sources. If it has no active lessons yet, review and activate a draft before starting.{' '}
               <Link to="/areas">Review learning areas</Link>
             </p>
             {!areaGoal && (
@@ -683,25 +713,27 @@ function HomeOverview() {
                   Capacity is preselected from your default (Settings). Change it freely.
                 </p>
               )}
-              <Choice<'explicit' | 'socratic'>
-                stackOnNarrow
-                label="Questioning style for this session"
-                options={[
-                  {
-                    value: 'explicit',
-                    label: 'Explicit (default)',
-                    hint: 'Direct explanations in short steps.',
-                  },
-                  {
-                    value: 'socratic',
-                    label: 'Socratic',
-                    hint: 'One narrowing question per turn.',
-                  },
-                ]}
-                value={socratic ? 'socratic' : 'explicit'}
-                onChange={(v) => setSocratic(v === 'socratic')}
-                columns={2}
-              />
+              <fieldset disabled={quickReviewBusy} className="min-w-0">
+                <Choice<'explicit' | 'socratic'>
+                  stackOnNarrow
+                  label="Questioning style for this session"
+                  options={[
+                    {
+                      value: 'explicit',
+                      label: 'Explicit (default)',
+                      hint: 'Direct explanations in short steps.',
+                    },
+                    {
+                      value: 'socratic',
+                      label: 'Socratic',
+                      hint: 'One narrowing question per turn.',
+                    },
+                  ]}
+                  value={socratic ? 'socratic' : 'explicit'}
+                  onChange={(v) => setSocratic(v === 'socratic')}
+                  columns={2}
+                />
+              </fieldset>
               {runningExperiment && (
                 <p className="text-sm text-muted mt-1" role="status">
                   An experiment is running ("{runningExperiment.name}"):{' '}
@@ -722,7 +754,9 @@ function HomeOverview() {
           </p>
         </div>
       </Disclosure>
-      {!savedSession && askAndProjects}
+      {/* Shown only after the learner chose "Show on Home" or saved a cue for Home. */}
+      <NextStartCue />
+      <PromotedReminders />
     </div>
   )
 }

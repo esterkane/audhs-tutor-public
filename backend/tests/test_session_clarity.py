@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import models
@@ -202,3 +202,16 @@ async def test_explicit_selection_validates_before_creating_session(
     assert restored["active_skill"]["id"] == a.id
     assert restored["state"]["skill_id"] == a.id
     assert restored["checkpoint"]["skill_id"] == a.id
+
+
+async def test_saved_time_is_only_shown_for_a_place_that_can_be_restored(
+    client: AsyncClient, db: AsyncSession
+) -> None:
+    await load_seed(db, SEED)
+    await client.post("/api/sessions", json={})
+    current = (await client.get("/api/sessions/current")).json()
+    assert current["checkpoint"] and current["saved_at"]
+    await db.execute(update(models.SessionCheckpoint).values(expires_at="2020-01-01T00:00:00Z"))
+    await db.commit()
+    expired = (await client.get("/api/sessions/current")).json()
+    assert expired["checkpoint"] is None and expired["saved_at"] is None

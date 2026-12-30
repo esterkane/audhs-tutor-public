@@ -26,3 +26,9 @@ The skills of the first two lessons have new slugs, because material from before
 ## Limits
 
 Single tries show that invention happens, not how often. Nobody has studied the lesson yet.
+
+## Replacing the earlier course
+
+Activating a course never removes lessons. An installation that has the earlier course first retires it with
+`scripts/reset_learning_focus.py --renew` (dry run without `--apply`, with a backup). Attempts, evidence and reviews
+stay saved. `test_focus_reset.py` covers this path.

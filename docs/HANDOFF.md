@@ -1,4 +1,12 @@
+> 2026-12-29 — Lesson 7 (A03, `app-know-remember`) is prepared from merged main `f8d67b17` on `codex/lesson-7-authoring` as an inactive editorial draft. Checked existing Claude A03 work and the Mac-week plan first; retained AI-focused examples rather than the retired lesson. Independent reviews, 92 focused tests, full lint and mobile/desktop keyboard/source checks pass. No activation or live changes. See [lesson 7 verification](slices/app-course-seventh-lesson.md). PR38/lesson6 is merged; older inactive/pending checkpoints below describe their historical state.
+
+> 2026-12-29 — Lesson 6 (K05, `app-lesson-made`) is prepared on merged main `e1b35356` as an inactive editorial draft on `codex/lesson-6-authoring`. Available Claude work was checked first; no prior lesson draft was found. Independent reviews, 59 focused backend checks, lint and isolated mobile/desktop preview checks pass. No activation or live learner changes. See [lesson 6 verification](slices/app-course-sixth-lesson.md). PR37 merged after all seven CI checks passed; older pending-publication notes below are historical.
+
 # Local operational notes
+
+## 2026-12-29 — Settled mobile Ask viewport on PR37
+
+Local continuation branch fast-forwarded from audited main7c47a0b9 to PR37 head01871940. The no-session Ask/project links now sit beside Home; saved-session alternatives, capacity/energy, comfort and state ownership remain unchanged. A held-session-response regression failed before the fix and now checks settled, unscrolled, fully visible and unobscured Ask links in six viewports. [Validation and limitations](slices/home-ask-settled-viewport.md): build/lint,976 components,24 backend,77 related browsers and8 final cases pass; independent review found no issues. Owner authorized commit/push and merge after green CI. Publication is pending at this checkpoint; no live install. Course6 remains subsequent scoped work.
 
 ## 2026-12-16 — Authored revision ordering
 

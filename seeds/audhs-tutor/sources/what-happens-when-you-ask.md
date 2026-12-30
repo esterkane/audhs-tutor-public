@@ -53,7 +53,7 @@ Because the steps are separate, you can often see which one had the problem.
 |---|---|
 | An error message and no answer | The search or the model is not running. |
 | The answer stops in the middle | The model stopped. The text so far stays on the screen. |
-| "No course source for this" | There was no passage in the packet that fits. |
+| "No course source for this" | The AI got no passage, or it found nothing useful in the passages. |
 | "This answer could not be saved" | The model was fine. Saving failed. |
 | A fluent answer that is wrong | No step noticed anything. |
 

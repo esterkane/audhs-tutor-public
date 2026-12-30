@@ -7,10 +7,11 @@ import pytest
 import yaml
 from sqlalchemy import func, select
 
-from app.db.models import Assessment, LearningObject
+from app.db.models import Assessment, LearningObject, SkillNode
 from app.kernel import curriculum, skill_graph
 from app.kernel.learner import get_or_create_owner
 from app.kernel.seed import draft_seed
+from app.knowledge.provenance import QUARANTINE_FLAGS, flag_instruction_patterns
 from app.knowledge.repository import rrf
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,10 @@ SLUG = "app-ai-writes"
         (SLUG, 6, "next-word"),
         ("app-ask-tutor", 6, "question-path"),
         ("app-find-passage", 7, "two-searches"),
+        ("app-text-orders", 6, "four-protections"),
+        ("app-which-model", 6, "model-list"),
+        ("app-lesson-made", 6, "draft-to-lesson"),
+        ("app-know-remember", 6, "skill-and-memory"),
     ],
 )
 async def test_lessons_are_inactive_then_read_as_written(client, db, slug, parts, picture) -> None:
@@ -66,6 +71,13 @@ def test_the_simple_points_give_the_same_winner_as_the_app() -> None:
             assert real == sorted(simple, key=lambda p: -simple[p]), (name, k)
 
 
+def test_the_program_recognises_the_two_sentences_the_lesson_names() -> None:
+    text = (SEED / "sources" / "can-a-text-give-orders.md").read_text(encoding="utf-8")
+    rows = [line.split("|")[1] for line in text.splitlines() if line.startswith('| "')]
+    caught = [bool(QUARANTINE_FLAGS & set(flag_instruction_patterns(row))) for row in rows]
+    assert caught == [True, True, False, False, False]
+
+
 async def test_adding_a_lesson_keeps_the_first_one_and_its_questions(db, tmp_path) -> None:
     """The course grows by publishing the whole seed again."""
     owner = await get_or_create_owner(db)
@@ -92,3 +104,67 @@ async def test_adding_a_lesson_keeps_the_first_one_and_its_questions(db, tmp_pat
     )
     # Publishing keeps the old version as history; every reader takes the newest one.
     assert sorted(versions) == [1, 2]
+
+
+@pytest.mark.parametrize("added,prior_count", [("app-lesson-made", 35), ("app-know-remember", 42)])
+async def test_course_extension_waits_for_activation_and_keeps_prior_questions(
+    db, tmp_path, added, prior_count
+) -> None:
+    owner = await get_or_create_owner(db)
+    old = tmp_path / "audhs-tutor"
+    shutil.copytree(SEED, old)
+    data = yaml.safe_load((old / "skills.yaml").read_text(encoding="utf-8"))
+    slugs = [row["slug"] for row in data["skills"]]
+    included = set(slugs[: slugs.index(added) + 1])
+    updated = tmp_path / "updated" / "audhs-tutor"
+    shutil.copytree(SEED, updated)
+    for part in ("learning_objects", "assessments"):
+        data[part] = [row for row in data[part] if row["skill"] in included]
+    data["skills"] = [row for row in data["skills"] if row["slug"] in included]
+    (updated / "skills.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    for part in ("learning_objects", "assessments"):
+        data[part] = [row for row in data[part] if row["skill"] != added]
+    data["skills"] = [row for row in data["skills"] if row["slug"] != added]
+    (old / "skills.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    first = await draft_seed(db, owner.id, old)
+    await curriculum.publish_draft(db, owner.id, first.id, expected_version=first.version)
+
+    async def question_ids() -> set[str]:
+        return set(
+            await db.scalars(
+                select(Assessment.id)
+                .join(SkillNode, Assessment.skill_id == SkillNode.id)
+                .where(SkillNode.slug != added)
+            )
+        )
+
+    before = await question_ids()
+    assert len(before) == prior_count
+    draft = await draft_seed(db, owner.id, updated)
+    assert draft.status == "draft"
+    assert await skill_graph.get_node_by_slug(db, added) is None
+    assert await question_ids() == before
+    report = await curriculum.publish_draft(db, owner.id, draft.id, expected_version=draft.version)
+    assert report.assessments == 7
+    assert await question_ids() == before
+
+
+@pytest.mark.parametrize("profile", ["default", "wsl"])
+def test_the_hint_list_in_the_lesson_is_the_real_one(profile) -> None:
+    from app.models_ai.provider import TaskClass
+    from app.models_ai.routing import Router
+
+    router = Router(profile)
+    assert router.chain_for(TaskClass.HINT) == ["gemma3-12b", "llama31-8b", "hosted-medium"]
+    for local_only in (TaskClass.EMBED, TaskClass.STT, TaskClass.TTS):
+        assert not [m for m in router.chain_for(local_only) if m.startswith(("hosted", "openai"))]
+
+
+async def test_a_model_on_the_internet_is_refused_without_a_permission() -> None:
+    from app.models_ai.provider import ModelSpec
+    from app.models_ai.source_policy import SourcePolicyDenied, deny_external
+
+    for provider, model in (("anthropic", "claude-haiku-4-5"), ("openai", "gpt-6-luna")):
+        spec = ModelSpec(registry_id=f"lesson-{provider}", provider=provider, model=model)
+        with pytest.raises(SourcePolicyDenied):
+            await deny_external(spec)

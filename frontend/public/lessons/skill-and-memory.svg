@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 562" width="340" height="562" role="img" aria-labelledby="title desc" font-family="system-ui, sans-serif" text-anchor="middle">
+  <title id="title">Skill evidence and review timing have different jobs</title>
+  <desc id="desc">Task evidence contributes to a skill summary of recall, explanation, application and transfer under policy. Review history estimates when to practise a particular item again. Memory estimates can also feed recall in the skill summary. Neither is a certificate of every ability.</desc>
+  <rect width="340" height="562" rx="10" fill="#fbfaf6"/>
+  <g stroke="#4b635b" stroke-width="1.5">
+    <rect x="20" y="16" width="300" height="62" rx="8" fill="#fff"/>
+    <rect x="20" y="108" width="300" height="108" rx="8" fill="#e2eee8"/>
+    <rect x="20" y="254" width="300" height="62" rx="8" fill="#fff"/>
+    <rect x="20" y="346" width="300" height="84" rx="8" fill="#f6e5cb"/>
+    <rect x="20" y="488" width="300" height="56" rx="8" fill="#fff"/>
+    <path d="M170 78v28M170 316v28M320 388h10V162h-8" fill="none"/>
+    <path d="M170 108l-5-8h10zM170 346l-5-8h10zM320 162l8-5v10z" fill="#4b635b"/>
+  </g>
+  <g fill="#172e27" font-size="14">
+    <text x="170" y="42" font-weight="700">Evidence from a checked task</text>
+    <text x="170" y="62">What did the task show?</text>
+    <text x="170" y="135" font-weight="700">Skill summary under app policy</text>
+    <text x="170" y="160">Recall · explanation</text>
+    <text x="170" y="182">Application · transfer</text>
+    <text x="170" y="202">Only as far as the records support</text>
+    <text x="170" y="280" font-weight="700">History of one review item</text>
+    <text x="170" y="302">What happened in its reviews?</text>
+    <text x="170" y="373" font-weight="700">Estimated memory and next date</text>
+    <text x="170" y="398">When should I practise again?</text>
+    <text x="170" y="418">An estimate, not a guarantee</text>
+    <text x="170" y="454" font-size="13">Side arrow: memory can feed recall</text>
+    <text x="170" y="475" font-size="13">in a refreshed skill summary.</text>
+    <text x="170" y="512" font-weight="700">Neither proves every ability</text>
+    <text x="170" y="533">Inspect the task, help and source</text>
+  </g>
+</svg>

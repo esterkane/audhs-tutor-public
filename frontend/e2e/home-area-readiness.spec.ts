@@ -244,7 +244,7 @@ for (const width of [390, 1280]) {
     expect(activations).toBe(1)
     expect(starts).toBe(0)
     await page.getByRole('link', { name: 'Go to Home', exact: true }).click()
-    await expect(page.getByText(/it is the next lesson in Local inference/)).toBeVisible()
+    await expect(page.getByText(/it is the next lesson on the way to Local inference/)).toBeVisible()
     const start = page.getByRole('button', { name: 'Start', exact: true })
     await expect(start).toBeEnabled()
     await start.click()

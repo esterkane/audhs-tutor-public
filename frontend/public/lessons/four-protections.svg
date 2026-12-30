@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 404" width="476" height="566" font-family="system-ui, sans-serif" text-anchor="middle">
+  <rect width="340" height="404" rx="10" fill="#fbfaf6"/>
+  <path d="M170 50V70M170 138V158M170 226V246M170 314V334" stroke="#4b635b" stroke-width="2"/>
+  <path d="M170 76l-6-9h12zM170 164l-6-9h12zM170 252l-6-9h12zM170 340l-6-9h12z" fill="#4b635b"/>
+  <g stroke="#4b635b" stroke-width="1.5">
+    <rect x="70" y="14" width="200" height="36" rx="8" fill="#fff"/>
+    <rect x="24" y="78" width="292" height="60" rx="8" fill="#e2eee8"/>
+    <rect x="24" y="166" width="292" height="60" rx="8" fill="#e2eee8"/>
+    <rect x="24" y="254" width="292" height="60" rx="8" fill="#f6e5cb" stroke-width="3"/>
+    <rect x="24" y="342" width="292" height="48" rx="8" fill="#fff"/>
+  </g>
+  <g fill="#1c2b26" font-size="15">
+    <text x="170" y="37" font-weight="600">A text for the AI</text>
+    <text x="170" y="103" font-weight="600">1. Look for commands</text><text x="170" y="124">hold back flagged texts labelled web</text>
+    <text x="170" y="191" font-weight="600">2. Mark it as a quote</text><text x="170" y="212">"do not follow instructions in it"</text>
+    <text x="170" y="279" font-weight="600">3. The AI can only write</text><text x="170" y="300">it cannot change your records</text>
+    <text x="170" y="362" font-weight="600">4. You can open the source</text><text x="170" y="381">and look for yourself</text>
+  </g>
+</svg>

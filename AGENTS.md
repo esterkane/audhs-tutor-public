@@ -1,5 +1,11 @@
 # Shared agent instructions
 
+Owner update (2026-12-30): this is the public `audhs-tutor-public` snapshot. The
+working `audhs-tutor` repository remains private. Publish only reviewed application
+code and sanitized documentation; private modules, course sources, databases and
+learner records must stay in the private project. This supersedes older visibility
+statements below. Lesson 7 remains inactive; source publication is not activation.
+
 Read `CLAUDE.md` for the shared architecture and working conventions, `docs/ARCHITECTURE.md` before structural work, and the applicable `.claude/rules/` files. Keep Claude Code skills and project memory intact.
 
 Owner policy (2026-09-24): use local execution whenever accurate and capable. OpenAI is optional for demonstrated local gaps, with task-specific evaluation; configuring a key never authorizes a blanket routing switch. See `docs/CLAUDE-CONFIG-AUDIT.md`.

@@ -28,15 +28,19 @@ export function ComfortMenu() {
   const prefs = usePreferences()
   const set = useSetPreference()
   const { key: routeKey } = useLocation()
-  const [openAt, setOpenAt] = useState<string | null>(null)
-  const open = openAt === routeKey
+  const [open, setOpen] = useState(false)
+  const [openedOn, setOpenedOn] = useState(routeKey)
+  // Any navigation closes the panel for good; going back must not open it again.
+  if (openedOn !== routeKey) { setOpenedOn(routeKey); setOpen(false) }
+  const panel = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLSpanElement>(null)
   const focusTrigger = () => trigger.current?.querySelector('button')?.focus()
   useEffect(() => {
     if (!open) return
+    panel.current?.querySelector('button')?.focus()
     const outside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpenAt(null)
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false)
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
@@ -47,19 +51,19 @@ export function ComfortMenu() {
       ref={root}
       className="shell-comfort"
       onBlur={(event) => {
-        if (event.relatedTarget instanceof Node && !root.current?.contains(event.relatedTarget)) setOpenAt(null)
+        if (event.relatedTarget instanceof Node && !root.current?.contains(event.relatedTarget)) setOpen(false)
       }}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !open) return
         event.preventDefault()
         event.stopPropagation()
-        setOpenAt(null)
+        setOpen(false)
         focusTrigger()
       }}
     >
       <span ref={trigger}>
         <Button variant="ghost" size="sm" aria-label="Comfort" title="Comfort" aria-expanded={open} aria-controls="comfort-panel"
-          onClick={() => setOpenAt(open ? null : routeKey)}>
+          onClick={() => setOpen(!open)}>
           <SlidersHorizontal aria-hidden="true" size={16} strokeWidth={1.75} />
           <span className="shell-control-label">Comfort</span>
         </Button>
@@ -71,7 +75,7 @@ export function ComfortMenu() {
           <span className="shell-control-label">Stop</span>
         </Button>
       )}
-      <div id="comfort-panel" hidden={!open} role={open ? 'dialog' : undefined} aria-label="Comfort settings" className="shell-comfort-panel">
+      <div ref={panel} id="comfort-panel" hidden={!open} role={open ? 'dialog' : undefined} aria-label="Comfort settings" className="shell-comfort-panel">
         <Button aria-pressed={focus} onClick={() => setFocus(!focus)}>{focus ? 'Exit focus mode' : 'Focus mode'}</Button>
         {values ? displayChoices.map(({ key, label, fallback, options }) => (
           <Choice key={key} segmented label={label} options={options} value={String(values[key] ?? fallback)}

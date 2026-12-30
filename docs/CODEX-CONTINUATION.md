@@ -1,3 +1,7 @@
+> 2026-12-29 — Lesson 7 (A03, `app-know-remember`) is prepared from merged main `f8d67b17` on `codex/lesson-7-authoring` as an inactive editorial draft. Checked existing Claude A03 work and the Mac-week plan first; retained AI-focused examples rather than the retired lesson. Independent reviews, 92 focused tests, full lint and mobile/desktop keyboard/source checks pass. No activation or live changes. See [lesson 7 verification](slices/app-course-seventh-lesson.md). PR38/lesson6 is merged; older inactive/pending checkpoints below describe their historical state.
+
+> 2026-12-29 — Lesson 6 (K05, `app-lesson-made`) is prepared on merged main `e1b35356` as an inactive editorial draft on `codex/lesson-6-authoring`. Available Claude work was checked first; no prior lesson draft was found. Independent reviews, 59 focused backend checks, lint and isolated mobile/desktop preview checks pass. No activation or live learner changes. See [lesson 6 verification](slices/app-course-sixth-lesson.md). PR37 merged after all seven CI checks passed; older pending-publication notes below are historical.
+
 # Local operational notes
 
 Personal inventories, execution logs and handoff history are kept outside the public repository.
@@ -590,3 +594,8 @@ enforcement remain open; next implementation is G1 independent Ask workspace.
 Live media verification also fixed Kokoro object-voice parsing (automatic voice
 selection previously returned400). 1,359 full tests passed before that correction;
 73 affected final tests and real local synthesis pass; physical audio remains open.
+
+
+## 2026-12-29 — PR37 mobile Ask fix ready locally
+
+Audited main was fast-forwarded locally to PR37 head01871940 on codex/continue-audited-main. New settled-state viewport regression reproduced the failure; the single Ask/project group now precedes the no-session card. Full-ratio/zero-scroll/occlusion/keyboard/axe checks pass across six viewports, and existing viewport checks remain unchanged. Build/lint,976 components,24 backend,77 related browsers and8 final cases pass. See [slice](slices/home-ask-settled-viewport.md) for exact evidence and limits. Owner authorized commit/push and merge after green CI; publication is pending at this checkpoint. No live changes.

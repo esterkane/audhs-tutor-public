@@ -11,7 +11,7 @@ designs as not negotiable; the app follows them. This slice changes presentation
 - Learning screens: one 672px column, 16px text, 28px title. Workbench: 896px or 1280px, 14px text, 22px title.
 - The widths are those of the content itself, as drawn in the wireframes. The side padding is added outside.
 - The compact density setting used to set every page to 896px. It would have widened the reading column, so
-  it now applies to the workbench only.
+  that width now applies to the workbench only. Compact still reduces the gaps between blocks everywhere.
 
 ## Decisions taken from "not negotiable"
 

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHomeMore } from './helpers'
 for (const width of [390, 1280]) {
   test(`browse area is independent of learning ${width}`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 })
@@ -27,6 +28,7 @@ for (const width of [390, 1280]) {
     await expect(page.getByText(/^Browse area/)).toHaveCount(0)
     await page.getByRole('link', { name: 'Home', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
+    await openHomeMore(page)
     const browseSummary = page.locator('summary').filter({ hasText: 'Browse area · python' })
     expect((await browseSummary.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await browseSummary.focus()
@@ -34,11 +36,13 @@ for (const width of [390, 1280]) {
     await page.getByRole('link', { name: 'Open this area', exact: true }).click()
     await expect(page).toHaveURL(/explore\?area=python$/)
     await page.getByRole('link', { name: 'Home', exact: true }).click()
+    await openHomeMore(page)
     await page.getByText('Browse area · python', { exact: true }).click()
     await page.getByRole('combobox', { name: 'Area to browse' }).selectOption('audio')
     await expect(page).toHaveURL(/explore\?area=audio$/)
     await expect(page.getByRole('heading', { name: 'audio', exact: true })).toBeVisible()
     await page.goto('/')
+    await openHomeMore(page)
     await expect(page.getByText('Browse area · audio', { exact: true })).toBeVisible()
     await page.getByText('Browse area · audio', { exact: true }).click()
     await expect(
